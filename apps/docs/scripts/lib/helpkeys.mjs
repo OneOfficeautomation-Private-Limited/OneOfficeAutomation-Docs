@@ -42,7 +42,8 @@ export function collectUiKeys(platformDir) {
   const labels = new Map();
   for (const [f, t] of text) {
     if (!(f === 'shell/menu.ts' || /^modules\/[^/]+\/module\.ts$/.test(f))) continue;
-    for (const m of t.matchAll(/\{\s*id:\s*"([a-z0-9-]+)",\s*label:\s*"([^"]+)"/g)) if (!labels.has(m[1])) labels.set(m[1], m[2]);
+    // modules write their pages with quoted keys: page: {"id": "chat", "label": "One Chat"}
+    for (const m of t.matchAll(/\{\s*"?id"?:\s*"([a-z0-9-]+)",\s*"?label"?:\s*"([^"]+)"/g)) if (!labels.has(m[1])) labels.set(m[1], m[2]);
   }
   // groups: which menu entry and section a page is in
   const menu = text.get('shell/menu.ts') ?? '';
@@ -59,7 +60,7 @@ export function collectUiKeys(platformDir) {
   for (const k of intros.keys()) add(k);
   // menu pages always show their Docs link: the pages of the menu's groups, and the pages modules add
   const modulePages = new Set();
-  for (const [f, t] of text) if (/^modules\/[^/]+\/module\.ts$/.test(f)) for (const m of t.matchAll(/\{\s*id:\s*"([a-z0-9-]+)",\s*label:/g)) modulePages.add(m[1]);
+  for (const [f, t] of text) if (/^modules\/[^/]+\/module\.ts$/.test(f)) for (const m of t.matchAll(/\{\s*"?id"?:\s*"([a-z0-9-]+)",\s*"?label"?:/g)) modulePages.add(m[1]);
   for (const id of new Set([...groupOf.keys(), ...modulePages])) add(`page:${id}`);
   // Settings sections: k={"setting:" + current.id}
   for (const m of (text.get('console/Settings.tsx') ?? '').matchAll(/\{\s*id:\s*"([a-z0-9-]+)",\s*title:\s*"([^"]+)"/g))

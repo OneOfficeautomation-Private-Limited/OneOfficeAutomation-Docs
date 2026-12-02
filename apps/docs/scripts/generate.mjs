@@ -185,6 +185,9 @@ function writeErrors(errors, out) {
     md += '## What it means\n\n' + (e.means.length ? e.means.map((x) => `- ${mdText(x)}`).join('\n') : '- See the message shown with the code.') + '\n\n';
     md += '## What to do\n\n' + (e.todo.length ? e.todo.map((x) => `- ${mdText(x)}`).join('\n') : '- Read the message shown with the code; if it keeps happening, contact support with the run id.') + '\n\n';
     md += 'In a Try block, a Catch can match this code. An internal error shows a reference such as `ERR-…`: an administrator finds the details beside it in the server log.\n';
+    // search keeps "RUN.INPUT_MISSING" as one word: the parts make "INPUT_MISSING" and "input missing" find it too
+    const [areaPart, ...rest] = e.code.split('.');
+    md += `\nSearch words: ${areaPart} ${rest.join('.')} ${rest.join(' ').replace(/[_.]/g, ' ').toLowerCase()}\n`;
     write(out, path, md);
   }
   const list = [...areas.keys()].sort();
