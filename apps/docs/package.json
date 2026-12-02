@@ -1,0 +1,24 @@
+{
+  "name": "@ooa-portals/docs",
+  "private": true,
+  "version": "0.1.0",
+  "description": "docs.oneofficeautomation.com: product documentation per release, generated from the Platform repository",
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "build": "docusaurus build --out-dir dist && node scripts/check-help.mjs dist",
+    "serve": "docusaurus serve --dir dist --port 3200 --no-open",
+    "start": "docusaurus start --port 3200 --no-open",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "@docusaurus/core": "3.10.2",
+    "@docusaurus/preset-classic": "3.10.2",
+    "@easyops-cn/docusaurus-search-local": "0.55.3",
+    "@mdx-js/react": "3.1.0",
+    "clsx": "2.1.1",
+    "prism-react-renderer": "2.4.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "webpack": "5.112.2"
+  }
+}

@@ -1,0 +1,109 @@
+name: Deploy docs
+
+# Builds docs.oneofficeautomation.com from the Platform repository (public) and puts it on the VPS.
+# The Platform ref is a release tag (v0.2.0) or a branch; by default master, until releases carry their own docs.
+# Runs when the docs app changes, every night (to follow the Platform's guides and catalogues), when the Platform
+# sends "platform-docs-changed", or by hand. The build fails if any Help address the product shows has no page.
+
+on:
+  push:
+    branches: [main]
+    paths: [apps/docs/**, .github/workflows/deploy-docs.yml]
+  schedule:
+    - cron: '40 1 * * *'
+  repository_dispatch:
+    types: [platform-docs-changed]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Deploy, or roll back to an earlier release
+        type: choice
+        options: [deploy, rollback]
+        default: deploy
+      platform_ref:
+        description: Platform tag or branch to build from
+        default: master
+      release:
+        description: "Rollback only: the release to go back to (empty: the one before)"
+        required: false
+
+concurrency:
+  group: deploy-docs
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_dispatch' || inputs.action == 'deploy'
+    runs-on: ubuntu-latest
+    env:
+      PLATFORM_REF: ${{ inputs.platform_ref || github.event.client_payload.ref || 'master' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: OneOfficeautomation-Private-Limited/OneOfficeAutomation-Platform
+          ref: ${{ env.PLATFORM_REF }}
+          path: platform-src
+          sparse-checkout: |
+            docs
+            platform/build.gradle.kts
+            platform/ui/src
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Tests
+        run: npm test --workspace apps/docs
+      - name: Generate pages from the Platform
+        run: npm run generate --workspace apps/docs -- --platform "$GITHUB_WORKSPACE/platform-src" --ref "$PLATFORM_REF"
+      - name: Build and check every Help address
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+        run: npm run build --workspace apps/docs
+      - name: Package
+        run: tar -czf release.tgz -C apps/docs/dist .
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+      - name: Upload and activate
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+          PORT: ${{ secrets.VPS_PORT || '22' }}
+          RELEASE: ${{ github.sha }}-${{ github.run_number }}
+        run: |
+          scp -i ~/.ssh/id_deploy -P "$PORT" -o BatchMode=yes release.tgz "$USER@$HOST:/srv/portals/docs/incoming/$RELEASE.tgz"
+          ssh -i ~/.ssh/id_deploy -p "$PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "$USER@$HOST" "/srv/portals/bin/deploy-static.sh docs $RELEASE"
+
+  rollback:
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'rollback'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+      - name: Roll back
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+          PORT: ${{ secrets.VPS_PORT || '22' }}
+          TARGET: ${{ inputs.release }}
+        run: |
+          case "$TARGET" in *[!A-Za-z0-9._-]*) echo "Bad release id" >&2; exit 2 ;; esac
+          ssh -i ~/.ssh/id_deploy -p "$PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "$USER@$HOST" "/srv/portals/bin/rollback-static.sh docs $TARGET"

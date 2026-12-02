@@ -1,0 +1,39 @@
+/* The portals' look (packages/brand/brand.css) mapped onto Docusaurus' theme variables. Same colours, same contrast. */
+:root {
+  --ifm-color-primary: #1f5fbf;
+  --ifm-color-primary-dark: #1c56ac;
+  --ifm-color-primary-darker: #1a51a2;
+  --ifm-color-primary-darkest: #164386;
+  --ifm-color-primary-light: #2268d2;
+  --ifm-color-primary-lighter: #236cdb;
+  --ifm-color-primary-lightest: #3d80e3;
+  --ifm-font-color-base: #1d2433;
+  --ifm-color-emphasis-700: #4f596b;
+  --ifm-background-surface-color: #f6f8fb;
+  --ifm-font-family-base: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ifm-font-family-monospace: ui-monospace, Consolas, "Cascadia Mono", monospace;
+  --ifm-font-size-base: 15px;
+  --ifm-line-height-base: 1.5;
+  --ifm-code-font-size: 90%;
+  --ifm-table-cell-padding: 6px 10px;
+  --ifm-h1-font-size: 1.75rem;
+  --ifm-h2-font-size: 1.35rem;
+  --ifm-h3-font-size: 1.1rem;
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.08);
+}
+[data-theme="dark"] {
+  --ifm-color-primary: #8ab8ff;
+  --ifm-color-primary-dark: #6ba5ff;
+  --ifm-color-primary-darker: #5b9bff;
+  --ifm-color-primary-darkest: #2c7eff;
+  --ifm-color-primary-light: #a9cbff;
+  --ifm-color-primary-lighter: #b9d5ff;
+  --ifm-color-primary-lightest: #e8f1ff;
+  --ifm-font-color-base: #e6e9ef;
+  --ifm-color-emphasis-700: #a6afbd;
+  --ifm-background-color: #12161d;
+  --ifm-background-surface-color: #1a2029;
+  --docusaurus-highlighted-code-line-bg: rgba(255, 255, 255, 0.1);
+}
+.markdown table { display: block; overflow-x: auto; font-size: 14px; }
+.markdown td code { word-break: break-word; }
