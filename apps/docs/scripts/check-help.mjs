@@ -17,6 +17,11 @@ if (missing.length) {
 }
 // the deploy script links /latest/ to this version (the product's Studio, run on its own, asks for /latest/...)
 writeFileSync(join(dir, 'latest-version.txt'), `${version}\n`);
+// the site's root: nginx already sends / to /latest/; this page does the same if it is ever served, and the deploy
+// script only switches to a release that has an index.html at its top
+writeFileSync(join(dir, 'index.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+  + '<meta http-equiv="refresh" content="0; url=/latest/"><title>ONEOFFICEAUTOMATION docs</title></head>'
+  + '<body><a href="/latest/">Open the docs</a></body></html>\n');
 
 // a small list of pages (title, address, description) that the support portal uses to suggest articles
 const pages = [];
