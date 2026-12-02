@@ -1,5 +1,5 @@
 {
-  "name": "oneofficeautomation-portals",
+  "name": "oneofficeautomation-docs",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -12,8 +12,9 @@
   ],
   "scripts": {
     "test": "npm run test --workspaces --if-present",
-    "build:downloads": "npm run build --workspace apps/downloads",
-    "build:downloads:sample": "npm run build:sample --workspace apps/downloads"
+    "generate": "npm run generate --workspace apps/docs --",
+    "build": "npm run build --workspace apps/docs",
+    "start": "npm run start --workspace apps/docs"
   },
   "overrides": {
     "webpack": "5.112.2"
