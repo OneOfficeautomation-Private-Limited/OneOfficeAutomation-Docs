@@ -1,6 +1,6 @@
 // After `docusaurus build`: every Help key the product shows must have a page at <version>/<path> in the build,
 // or the build fails. Run: node scripts/check-help.mjs <build dir>
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const dir = resolve(process.argv[2] ?? 'dist');
@@ -17,4 +17,22 @@ if (missing.length) {
 }
 // the deploy script links /latest/ to this version (the product's Studio, run on its own, asks for /latest/...)
 writeFileSync(join(dir, 'latest-version.txt'), `${version}\n`);
-console.log(`All ${total} help addresses of ${version} have a page.`);
+
+// a small list of pages (title, address, description) that the support portal uses to suggest articles
+const pages = [];
+const unesc = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'");
+const walk = (d, rel) => {
+  for (const e of readdirSync(d, { withFileTypes: true })) {
+    if (e.isDirectory()) { walk(join(d, e.name), `${rel}${e.name}/`); continue; }
+    if (!e.name.endsWith('.html') || e.name === '404.html') continue;
+    const h = readFileSync(join(d, e.name), 'utf8');
+    const t = h.match(/<title[^>]*>([^<]*)<\/title>/)?.[1];
+    if (!t) continue;
+    const desc = h.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
+    const u = `/${version}/${rel}${e.name === 'index.html' ? '' : e.name.replace(/\.html$/, '')}`;
+    pages.push({ t: unesc(t.replace(/ \| [^|]*$/, '')), u, d: unesc(desc).slice(0, 200) });
+  }
+};
+walk(join(dir, version), '');
+writeFileSync(join(dir, version, 'pages.json'), JSON.stringify(pages));
+console.log(`All ${total} help addresses of ${version} have a page; ${pages.length} pages listed in pages.json.`);
