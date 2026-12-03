@@ -11,7 +11,7 @@ HTTPS certificate, and change nothing of the main website (`OneOfficeAutomation-
 | Folder | What's in it |
 |---|---|
 | `apps/docs` | Docusaurus site. `scripts/generate.mjs` writes its pages from a Platform checkout (guides, Help keys, `docs/reference/action-catalog.jsonl`, `docs/reference/error-codes.md`); `scripts/check-help.mjs` fails the build if a Help address has no page; hand-written pages in `apps/docs/content/<path>.md` replace generated ones. |
-| `packages/brand` | The portals' look (`brand.css`, light and dark), the same in all four portal repositories |
+| `packages/brand` | The portals' look (`brand.css`, logo, icons, fonts; light theme), the same in all four portal repositories. The docs site copies it in at build time (`apps/docs/scripts/sync-brand.mjs`). |
 | `deploy/vps` | `setup-portals.sh` (one-time, root), the deploy and rollback scripts run by GitHub Actions, the nginx site |
 | `.github/workflows` | `ci.yml` (tests on every pull request), `deploy-docs.yml` |
 | `docs/SETUP.md` | Hostinger DNS, VPS and GitHub steps |

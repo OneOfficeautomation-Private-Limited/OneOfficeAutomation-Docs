@@ -10,3 +10,5 @@ apps/docs/sidebars.generated.json
 apps/docs/help-keys.json
 apps/docs/.docusaurus/
 
+apps/docs/static/brand/
+apps/docs/src/brand-tokens.css

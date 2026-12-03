@@ -47,6 +47,9 @@ jobs:
           repository: OneOfficeautomation-Private-Limited/OneOfficeAutomation-Platform
           ref: ${{ env.PLATFORM_REF }}
           path: platform-src
+          # history (no file contents) so each page can show the date its source last changed
+          fetch-depth: 0
+          filter: blob:none
           sparse-checkout: |
             docs
             platform/build.gradle.kts
