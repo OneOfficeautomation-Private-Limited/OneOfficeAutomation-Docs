@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { commandKey, helpPath } from '../scripts/lib/helpkeys.mjs';
 import { headingId, mdText, rewriteLinks } from '../scripts/generate.mjs';
 import { generate } from '../scripts/generate.mjs';
+import { pngHeader } from './helpers/png.mjs';
 
 test('help addresses match the product (cases from platform/ui/src/shell/helpCatalogue.test.ts)', () => {
   assert.equal(helpPath('page:activity'), 'pages/activity');
@@ -67,9 +68,10 @@ test('generate: a page for every help key, sidebars and the key list', () => {
   try {
     const r = generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out });
     assert.equal(r.version, '9.9.9');
-    for (const p of ['pages/activity', 'dialogs/run', 'settings/general', 'items/taskbot', 'commands/ooa/excel/open-workbook', 'errors/run-input-missing', 'errors/areas/run', 'index', 'user-guide/index', 'user-guide/01-getting-started'])
+    for (const p of ['pages/activity', 'dialogs/run', 'settings/general', 'items/taskbot', 'commands/ooa/excel/open-workbook', 'errors/run-input-missing', 'errors/areas/run', 'user-guide/index', 'user-guide/01-getting-started'])
       assert.ok(existsSync(join(out, `${p}.md`)), p);
     assert.ok(!existsSync(join(out, 'studios/agents.md')), 'a key prefix is not a page');
+    assert.ok(existsSync(join(out, 'index.mdx')), 'the home page');
     const page = readFileSync(join(out, 'pages/activity.md'), 'utf8');
     assert.match(page, /What is running &lt;now&gt;\./);
     assert.match(page, /Run &gt; Agent Activity/);
@@ -80,5 +82,55 @@ test('generate: a page for every help key, sidebars and the key list', () => {
     assert.match(cmd, /\[Excel\]\(index\.md\)/);
     const err = readFileSync(join(out, 'errors/run-input-missing.md'), 'utf8');
     assert.match(err, /- Input '…' missing\n- Other/);
+  } finally { rmSync(plat, { recursive: true, force: true }); rmSync(out, { recursive: true, force: true }); }
+});
+
+test('generate: screenshots where the files are, nothing where they are not; the home page', () => {
+  const plat = fakePlatform();
+  const out = mkdtempSync(join(tmpdir(), 'ooa-docs-'));
+  const shots = mkdtempSync(join(tmpdir(), 'ooa-shots-'));
+  try {
+    writeFileSync(join(shots, 'page-activity.png'), pngHeader(1440, 900));
+    writeFileSync(join(shots, 'console-overview.png'), pngHeader(1440, 900));
+    writeFileSync(join(shots, 'map.json'), JSON.stringify({
+      pages: { 'dialog:run': 'runs', 'settings:general': 'console-overview' },
+      chapters: [
+        { file: 'user-guide/01-getting-started.md', after: 'Agent Activity at a glance', shot: 'console-overview', caption: 'The console.' },
+        { file: 'user-guide/01-getting-started.md', after: 'Agent Activity at a glance', shot: 'runs', caption: 'Missing picture.' },
+        { file: 'user-guide/01-getting-started.md', after: 'No such heading', shot: 'console-overview', caption: 'x' },
+      ],
+    }));
+    const r = generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out, shotsDir: shots, shotMap: join(shots, 'map.json') });
+    const page = readFileSync(join(out, 'pages/activity.md'), 'utf8');
+    // right after the intro paragraph, before "In the menu"
+    assert.match(page, /What is running &lt;now&gt;\.\n\n<figure class="shot">.*<img src="\/img\/shots\/page-activity\.png" alt="Agent Activity" width="1440" height="900" loading="lazy".*<\/figure>\n\nIn the menu/);
+    assert.ok(!readFileSync(join(out, 'dialogs/run.md'), 'utf8').includes('<figure'), 'runs.png is missing: no picture');
+    const guide = readFileSync(join(out, 'user-guide/01-getting-started.md'), 'utf8');
+    assert.equal((guide.match(/<figure/g) ?? []).length, 1);
+    assert.match(guide, /## Agent Activity at a glance\n\nText with \{braces\} and <b>\.\n\n<figure class="shot">.*console-overview\.png.*The console\./);
+    assert.deepEqual(r.warnings, ['shots.json: no heading "No such heading" in user-guide/01-getting-started.md']);
+    assert.equal(r.shots.length, 2);
+    const home = readFileSync(join(out, 'index.mdx'), 'utf8');
+    assert.match(home, /^displayed_sidebar: null$/m);
+    assert.match(home, /import DocsHome from '@site\/src\/components\/DocsHome';/);
+    const data = JSON.parse(home.match(/<DocsHome data=\{(.*)\} \/>/)[1]);
+    assert.deepEqual(data.tiles.map((t) => t.to), ['/9.9.9/user-guide/getting-started', '/9.9.9/commands', '/9.9.9/errors', '/9.9.9/infrastructure']);
+    assert.equal(data.hero.src, '/img/shots/console-overview.png');
+    const cmd = readFileSync(join(out, 'commands/ooa/excel/open-workbook.md'), 'utf8');
+    assert.match(cmd, /<div class="doc-summary">\n\n\*\*Command\*\* in the \[Excel\]\(index\.md\) toolkit · id `ooa\.excel\/open_workbook` · 1 input \(1 required\), no outputs\n\n<\/div>/);
+  } finally { for (const d of [plat, out, shots]) rmSync(d, { recursive: true, force: true }); }
+});
+
+test('generate: no screenshots folder at all still builds every page; no dates without git history', () => {
+  const plat = fakePlatform();
+  const out = mkdtempSync(join(tmpdir(), 'ooa-docs-'));
+  try {
+    const r = generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out, shotsDir: join(plat, 'no-shots'), shotMap: join(plat, 'no-map.json') });
+    assert.equal(r.shots.length, 0);
+    assert.equal(r.lastUpdate, false);
+    assert.equal(JSON.parse(readFileSync(join(out, 'help-keys.json'), 'utf8')).lastUpdate, false);
+    assert.ok(!readFileSync(join(out, 'pages/activity.md'), 'utf8').includes('last_update'));
+    const data = JSON.parse(readFileSync(join(out, 'index.mdx'), 'utf8').match(/<DocsHome data=\{(.*)\} \/>/)[1]);
+    assert.equal(data.hero, null);
   } finally { rmSync(plat, { recursive: true, force: true }); rmSync(out, { recursive: true, force: true }); }
 });

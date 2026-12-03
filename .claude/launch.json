@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "docs-dist",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "serve", "--workspace", "apps/docs"],
+      "port": 3200
+    }
+  ]
+}

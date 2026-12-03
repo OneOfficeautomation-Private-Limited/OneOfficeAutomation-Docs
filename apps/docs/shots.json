@@ -1,0 +1,36 @@
+{
+  "about": "Where product screenshots go (scripts/lib/shots.mjs). Pictures are PNG files in static/img/shots/. A product page shows its own picture (page:activity -> page-activity.png); 'pages' gives a page a named view when it has none. 'chapters' puts a named view into a user-guide chapter after the first paragraph under a heading ('after' is the heading without its number). A picture that is not there is skipped.",
+  "pages": {
+    "page:activity": "runs",
+    "page:templates": "templates-store",
+    "page:docautomation": "documents",
+    "docs:overview": "documents",
+    "studio:agents-public": "agents",
+    "studio:agents-private": "agents"
+  },
+  "chapters": [
+    { "file": "user-guide/00-README.md", "after": "The product in one minute", "shot": "console-overview", "caption": "One CommandCenter, the web console where agents are published, run and watched." },
+    { "file": "user-guide/01-getting-started.md", "after": "Finding your way: the screen and the menu", "shot": "console-overview", "caption": "One CommandCenter after signing in: the top bar, the menu on the left and the page." },
+    { "file": "user-guide/02-studio-basics.md", "after": "The Agents page", "shot": "agents", "caption": "The Agents page: your private workspace and the published agents." },
+    { "file": "user-guide/02-studio-basics.md", "after": "The screen when an agent is open", "shot": "studio", "caption": "An agent open in OneAgentStudio: the steps in the middle, the Details panel beside them." },
+    { "file": "user-guide/03-studio-building-agents.md", "after": "Add steps", "shot": "studio", "caption": "Adding steps to an agent in OneAgentStudio." },
+    { "file": "user-guide/04-studio-running-and-debugging.md", "after": "Follow the run: Run dock and Run window", "shot": "studio", "caption": "Running an agent from OneAgentStudio." },
+    { "file": "user-guide/05-operators-guide.md", "after": "Agent Activity: what is running and what ran", "shot": "runs", "caption": "Agent Activity: what is running now and what ran." },
+    { "file": "user-guide/05-operators-guide.md", "after": "Schedules", "shot": "page-schedules", "caption": "The Schedules page." },
+    { "file": "user-guide/05-operators-guide.md", "after": "Work queues", "shot": "page-queues", "caption": "The Work queues page." },
+    { "file": "user-guide/06-administrators-guide.md", "after": "Users", "shot": "page-users", "caption": "The Users page." },
+    { "file": "user-guide/06-administrators-guide.md", "after": "Credential vault", "shot": "page-credentials", "caption": "The credential vault." },
+    { "file": "user-guide/06-administrators-guide.md", "after": "Templates", "shot": "templates-store", "caption": "Templates: ready-made agents to start from." },
+    { "file": "user-guide/07-runner-guide.md", "after": "The runner in One CommandCenter", "shot": "page-devices", "caption": "Runners as One CommandCenter shows them." },
+    { "file": "user-guide/08-browser-connector-guide.md", "after": "Using it in Studio and in agents", "shot": "studio", "caption": "Browser steps in an agent in OneAgentStudio." },
+    { "file": "user-guide/09-child-agents.md", "after": "Add a Run Agent step", "shot": "studio", "caption": "An agent in OneAgentStudio with a Run Agent step." },
+    { "file": "user-guide/10-web-and-desktop-automation.md", "after": "Capture a web element", "shot": "studio", "caption": "Web steps in OneAgentStudio." },
+    { "file": "user-guide/11-working-with-office-files-email-and-documents.md", "after": "Which toolkit to use", "shot": "documents", "caption": "Document Automation in One CommandCenter." },
+    { "file": "user-guide/12-cloud-and-business-apps.md", "after": "Saved connections", "shot": "page-savedconn", "caption": "Saved connections to other systems." },
+    { "file": "user-guide/13-ai-in-agents.md", "after": "Prompt Skills", "shot": "page-skills", "caption": "Prompt Skills in One CommandCenter." },
+    { "file": "user-guide/14-business-users.md", "after": "The Task inbox", "shot": "page-inbox", "caption": "The Task inbox." },
+    { "file": "user-guide/15-publishing-to-command-center.md", "after": "Private and Public: your workspace and the agent repository", "shot": "agents", "caption": "Private and Public agents: your workspace and the agent repository." },
+    { "file": "user-guide/15-publishing-to-command-center.md", "after": "Templates", "shot": "templates-store", "caption": "Templates in One CommandCenter, including those from the store." },
+    { "file": "user-guide/16-one-chat.md", "after": "Use One Chat", "shot": "page-chat", "caption": "One Chat: running agents in plain words." }
+  ]
+}
