@@ -6,7 +6,8 @@ Pictures of One CommandCenter for the docs and the portals, taken from made-up s
 ## Steps (about 10 minutes)
 
 1. Start a throw-away One CommandCenter with an empty data folder and workspace, for example
-   `ooa server --port 8795 --data <empty folder>` from a Platform build, and set the admin password
+   `ooa server --port 8795 --no-browser --data <empty folder> --workspace <empty folder> --agent-workspace <ws>`
+   from a Platform build (`platform/cli/build/install/ooa`), and set the admin password
    (`ooa reset-admin --data <folder>`, then change it on first sign-in). Use a local test password only.
 2. Sample data, in this order (`<ws>` is the agent workspace folder of that server):
    ```
