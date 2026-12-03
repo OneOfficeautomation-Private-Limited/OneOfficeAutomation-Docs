@@ -70,7 +70,10 @@
   --search-local-hit-color-secondary: var(--muted);
 }
 
-body { background: var(--white); color: var(--ink); text-rendering: optimizeLegibility; }
+/* the font names written out (not only through var(--text) / var(--display)): the CSS minifier drops @font-face rules
+   whose family it never sees used */
+body { background: var(--white); color: var(--ink); text-rendering: optimizeLegibility; font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+h1, h2, h3, h4, .navbar__title { font-family: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 h1, h2, h3, h4 { letter-spacing: -0.015em; }
@@ -130,6 +133,7 @@ div[class*="codeBlockContainer"] { box-shadow: none; border-radius: var(--r-md);
 .markdown table tbody tr:last-child td { border-bottom: 0; }
 .markdown table tbody tr:hover td { background: #fafbfe; }
 .markdown td code { word-break: break-word; }
+.markdown table td:last-child { min-width: 220px; } /* the description column stays readable; the table scrolls instead */
 
 /* admonitions: the brand's notice colours, dark text on a light ground */
 .theme-admonition { border-radius: var(--r-md); border: 1px solid var(--line); border-left-width: 4px; box-shadow: none; color: var(--ink); --ifm-alert-foreground-color: var(--ink); }
