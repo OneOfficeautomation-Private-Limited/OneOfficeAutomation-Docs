@@ -24,6 +24,8 @@ export default {
   baseUrl: '/',
   trailingSlash: false,
   favicon: 'brand/favicon.svg',
+  customFields: { version: VERSION },
+  clientModules: ['./src/latest-address.js'],
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'warn',
   markdown: { format: 'detect', hooks: { onBrokenMarkdownLinks: 'throw' } },
