@@ -8,7 +8,7 @@ name: Deploy docs
 on:
   push:
     branches: [main]
-    paths: [apps/docs/**, deploy/vps/gate/**, .github/workflows/deploy-docs.yml]
+    paths: [apps/docs/**, deploy/vps/gate/**, deploy/vps/sso-gate/**, .github/workflows/deploy-docs.yml]
   schedule:
     - cron: '40 1 * * *'
   repository_dispatch:
@@ -94,6 +94,13 @@ jobs:
           PORT: ${{ secrets.VPS_PORT || '22' }}
           GATE_HTPASSWD: ${{ secrets.PORTAL_GATE_HTPASSWD }}
         run: bash deploy/vps/gate/sync-gate.sh
+      - name: Single sign-on service
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+          PORT: ${{ secrets.VPS_PORT || '22' }}
+          APP: docs
+        run: bash deploy/vps/sso-gate/sync-sso-gate.sh
 
   rollback:
     if: github.event_name == 'workflow_dispatch' && inputs.action == 'rollback'
