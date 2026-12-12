@@ -1,21 +1,20 @@
 // The shared portal frame (packages/portal-frame, look A, 12 Dec 2026) in place of Docusaurus' navbar: the rail with the
 // person at the top left (from the sign-in service, /_sso/me), the site's name with More sites beside it, one tree of this
 // site's own sections with an icon each (docusaurus.config.mjs, customFields.frameTree), Language, Sign out, Fold menu,
-// the logo and the legal links; and the strip above the page with where you are, the search and Full screen.
+// a round fold button on the rail's edge; and the strip above the page with where you are, the search and Full screen.
+// The logo and the legal links are in the page footer (src/theme/Footer).
 // Same class names, words (text/<lang>.json) and look as frame.mjs on the other portals. The only links to another
 // portal are in More sites. Fold / full screen are kept in the ooa_rail cookie, as frame.js does, and put on
 // <html data-rail> (static/frame-rail.js sets it before the page is drawn; src/frame-docs.css has the frame's rules).
 // On phones the rail folds into a bar; its menu button opens the tree and, on a page, the page list of its part.
 import React, { useEffect, useState } from 'react';
 import Link from '@docusaurus/Link';
-import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import { useLocation } from '@docusaurus/router';
 import { useAlternatePageUtils, useNavbarSecondaryMenu } from '@docusaurus/theme-common/internal';
 import SearchBar from '@theme/SearchBar';
 import { useWords } from '@site/src/components/ListPage';
 
-const LEGAL = [['frame.privacy', 'https://oneofficeautomation.com/privacy'], ['frame.terms', 'https://oneofficeautomation.com/terms']];
 const RAIL = ['open', 'folded', 'hidden'];
 const initials = (name) => String(name ?? '').trim().split(/\s+/).slice(0, 2).map((w) => w[0] ?? '').join('').toUpperCase();
 
@@ -68,7 +67,6 @@ export default function Navbar() {
   const t = useWords();
   const home = `/${version}/`;
   const { pathname } = useLocation();
-  const logo = useBaseUrl('/brand/logo.svg');
   const me = usePerson();
   const [open, setOpen] = useState(false);
   const [rail, setRail] = useRail();
@@ -139,8 +137,6 @@ export default function Navbar() {
               <a role="menuitem" href={frame.mainSite?.href} target="_blank" rel="noopener">{t('frame.mainSite')}<I name="ext" /><span className="of-sr"> ({t('frame.newTab')})</span></a>
             </div>
           </details>
-          <button type="button" className="of-icon-btn of-collapse" aria-pressed={rail === 'folded'} aria-label={rail === 'folded' ? t('frame.unfold') : t('frame.fold')}
-            title={rail === 'folded' ? t('frame.unfold') : t('frame.fold')} onClick={() => toggle('folded')}><I name="fold" /></button>
         </div>
         <div className="of-nav" id="of-nav">
           <nav className="of-tree" aria-label={t('site.docs')}>
@@ -171,12 +167,10 @@ export default function Navbar() {
             <button type="button" className="of-item of-fold" aria-pressed={rail === 'folded'} title={t('frame.fold')} onClick={() => toggle('folded')}>
               <I name="fold" /><span className="of-label">{rail === 'folded' ? t('frame.unfold') : t('frame.fold')}</span>
             </button>
-            <div className="of-legal">
-              <img className="of-logo" src={logo} alt="ONEOFFICEAUTOMATION" width="49" height="30" />
-              {LEGAL.map(([k, u]) => <a key={u} href={u}>{t(k)}</a>)}
-            </div>
           </div>
         </div>
+        <button type="button" className="of-edge" aria-pressed={rail === 'folded'} aria-label={rail === 'folded' ? t('frame.unfold') : t('frame.fold')}
+          title={rail === 'folded' ? t('frame.unfold') : t('frame.fold')} onClick={() => toggle('folded')}><I name="chevL" /></button>
       </aside>
       {/* "navbar" too: Docusaurus measures the element with that class to keep headings clear of the sticky top */}
       <div className="of-strip navbar">
@@ -189,8 +183,8 @@ export default function Navbar() {
           </ol>
         </nav>
         <div className="of-search-docs"><SearchBar /></div>
-        <button type="button" className="of-icon-btn of-full" aria-pressed={rail === 'hidden'} aria-label={t('frame.fullScreen')} title={rail === 'hidden' ? t('frame.leaveFullScreen') : t('frame.fullScreen')}
-          onClick={() => toggle('hidden')}><I name={rail === 'hidden' ? 'unfull' : 'full'} /></button>
+        <button type="button" className="of-full" aria-pressed={rail === 'hidden'} onClick={() => toggle('hidden')}>
+          <I name={rail === 'hidden' ? 'unfull' : 'full'} /><span className="of-full-label">{rail === 'hidden' ? t('frame.leaveFullScreen') : t('frame.fullScreen')}</span></button>
       </div>
     </>
   );

@@ -32,7 +32,7 @@ test('the Navbar names no other portal: More sites comes from sites.mjs, words f
   assert.deepEqual(src.match(PORTAL) ?? [], []);
   for (const u of src.match(/https?:\/\/[^'"`\s)]+/g) ?? []) assert.match(u, /^https:\/\/oneofficeautomation\.com\/(privacy|terms|account)$/, u);
   assert.match(src, /frame\.sites/);
-  for (const cls of ['of-portal-row', 'of-pop of-sites', 'of-pop of-lang', 'of-item of-fold', 'of-icon-btn of-full', 'of-show-menu', 'of-label']) assert.ok(src.includes(cls), cls);
+  for (const cls of ['of-portal-row', 'of-pop of-sites', 'of-pop of-lang', 'of-item of-fold', 'of-full-label', 'of-edge', 'of-show-menu', 'of-label']) assert.ok(src.includes(cls), cls);
   for (const key of src.match(/t\('([a-z]+\.[A-Za-z]+)'/g) ?? []) {
     const k = key.slice(3, -1);
     assert.ok(k in JSON.parse(readFileSync(join(APP, '..', '..', 'packages', 'portal-frame', 'text', 'en.json'), 'utf8')), k);
@@ -82,7 +82,9 @@ test('built pages: More sites, icons, Fold menu, Full screen, Language', { skip:
   assert.match(sites, /href="https:\/\/oneofficeautomation\.com\/" target="_blank"/);
   assert.match(h, /title="Error codes" aria-current="page" href="\/[^"]+\/errors"><svg[^>]*><circle cx="12" cy="12" r="9"><\/circle><path d="M12 7v6M12 16v1"><\/path><\/svg><span class="of-label">Error codes<\/span>/);
   assert.match(h, /class="of-item of-fold" aria-pressed="false" title="Fold menu">/);
-  assert.match(h, /class="of-icon-btn of-full" aria-pressed="false" aria-label="Full screen"/);
+  assert.match(h, /class="of-full" aria-pressed="false"><svg[^>]*>.*?<\/svg><span class="of-full-label">Full screen<\/span>/);
+  assert.match(h, /class="of-edge" aria-pressed="false" aria-label="Fold menu"/);
+  assert.match(h, /<footer class="of-footer">[\s\S]*?>Privacy<[\s\S]*?>Terms<\/a>/);
   assert.match(h, /class="of-show-menu"><svg[^>]*>.*?<\/svg><span>Show menu<\/span>/);
   assert.match(h, /<details class="of-pop of-lang">[\s\S]*?role="menuitemradio" aria-checked="true"[^>]*lang="en" data-lang="en">English/);
 });
