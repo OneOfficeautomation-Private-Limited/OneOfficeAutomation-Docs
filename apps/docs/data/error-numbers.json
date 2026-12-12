@@ -1,0 +1,2627 @@
+{
+  "format": "ooa-error-numbers/v1",
+  "note": "Fixed error references E-<area>-<code> (E-0121-001). Written by scripts/generate.mjs: new areas and codes are added at the end, nothing is ever renumbered or reused. Commit this file after generating.",
+  "areas": {
+    "A2A": {
+      "number": 1,
+      "codes": {
+        "A2A.BAD_ANSWER": 1,
+        "A2A.BOTH": 2,
+        "A2A.DENIED": 3,
+        "A2A.ERROR": 4,
+        "A2A.HTTP": 5,
+        "A2A.NOT_AGENT": 6,
+        "A2A.NO_AGENT": 7,
+        "A2A.NO_JSONRPC": 8,
+        "A2A.NO_TASK": 9,
+        "A2A.NO_TEXT": 10,
+        "A2A.TASK_FAILED": 11,
+        "A2A.TIMEOUT": 12,
+        "A2A.UNREACHABLE": 13
+      }
+    },
+    "ACTION": {
+      "number": 2,
+      "codes": {
+        "ACTION.INPUT_INVALID": 1,
+        "ACTION.INPUT_MISSING": 2,
+        "ACTION.NOT_IN_THIS_PROGRAM": 3,
+        "ACTION.OUTPUT_MISSING": 4,
+        "ACTION.UNEXPECTED": 5
+      }
+    },
+    "AD": {
+      "number": 3,
+      "codes": {
+        "AD.ACCESS_DENIED": 1,
+        "AD.ALREADY_EXISTS": 2,
+        "AD.AMBIGUOUS": 3,
+        "AD.AUTH_FAILED": 4,
+        "AD.BAD_ATTRIBUTE": 5,
+        "AD.BAD_DATE": 6,
+        "AD.BAD_DN": 7,
+        "AD.BAD_EMAIL": 8,
+        "AD.BAD_FILTER": 9,
+        "AD.BAD_MODE": 10,
+        "AD.BAD_NAME": 11,
+        "AD.BAD_OPTION": 12,
+        "AD.BAD_RETURN_AS": 13,
+        "AD.BAD_SECURITY_DESCRIPTOR": 14,
+        "AD.BAD_TARGET": 15,
+        "AD.BAD_TIMEOUT": 16,
+        "AD.BAD_TYPE": 17,
+        "AD.BAD_URL": 18,
+        "AD.CERTIFICATE_NOT_TRUSTED": 19,
+        "AD.ERROR": 20,
+        "AD.NOT_EMPTY": 21,
+        "AD.NO_BASE_DN": 22,
+        "AD.NO_CHANGES": 23,
+        "AD.NO_SECURITY_DESCRIPTOR": 24,
+        "AD.NO_VALUE": 25,
+        "AD.TLS_FAILED": 26,
+        "AD.UNREACHABLE": 27,
+        "AD.USER_NOT_FOUND": 28,
+        "AD.USE_RESET_PASSWORD": 29
+      }
+    },
+    "AGENT": {
+      "number": 4,
+      "codes": {
+        "AGENT.AUTOLOGON_FAILED": 1,
+        "AGENT.BAD_CREDENTIALS": 2,
+        "AGENT.BAD_FORM": 3,
+        "AGENT.BAD_INPUT": 4,
+        "AGENT.BAD_OPTION": 5,
+        "AGENT.BAD_PROXY": 6,
+        "AGENT.BAD_RESPONSE": 7,
+        "AGENT.BAD_URL": 8,
+        "AGENT.CA": 9,
+        "AGENT.FORM_NOT_FOUND": 10,
+        "AGENT.GOAL_NOT_FOUND": 11,
+        "AGENT.HTTP_": 12,
+        "AGENT.INTERRUPTED": 13,
+        "AGENT.KNOWLEDGE_NOT_FOUND": 14,
+        "AGENT.LOGON_FAILED": 15,
+        "AGENT.LOGON_NOT_ALLOWED": 16,
+        "AGENT.MOVE_REFUSED": 17,
+        "AGENT.NOT_ADMIN": 18,
+        "AGENT.NOT_REGISTERED": 19,
+        "AGENT.NO_GOAL": 20,
+        "AGENT.NO_TOOLS": 21,
+        "AGENT.NO_VAULT": 22,
+        "AGENT.OUTSIDE_WORKSPACE": 23,
+        "AGENT.PROXY_AUTH": 24,
+        "AGENT.PROXY_PASSWORD": 25,
+        "AGENT.SESSION_FAILED": 26,
+        "AGENT.STOPPED": 27,
+        "AGENT.TOOL_NEEDS_SECRET": 28,
+        "AGENT.TOOL_UNDOCUMENTED": 29,
+        "AGENT.TOO_DEEP": 30,
+        "AGENT.UNREACHABLE": 31,
+        "AGENT.UPDATE": 32,
+        "AGENT.WORKSPACE_NOT_FOUND": 33
+      }
+    },
+    "AI": {
+      "number": 5,
+      "codes": {
+        "AI.AUTH_FAILED": 1,
+        "AI.BAD_CONNECTIONS": 2,
+        "AI.BAD_IMAGE": 3,
+        "AI.BAD_JSON": 4,
+        "AI.BAD_KEY": 5,
+        "AI.BAD_OPTION": 6,
+        "AI.BAD_PROVIDER": 7,
+        "AI.BAD_REGION": 8,
+        "AI.BAD_RESPONSE": 9,
+        "AI.BAD_SESSION": 10,
+        "AI.BAD_SKILL": 11,
+        "AI.BAD_URL": 12,
+        "AI.BAD_VIDEO": 13,
+        "AI.BODY_TOO_LARGE": 14,
+        "AI.BUDGET_REACHED": 15,
+        "AI.CALL_LIMIT": 16,
+        "AI.CONTENT_FLAGGED": 17,
+        "AI.DISABLED": 18,
+        "AI.EMPTY": 19,
+        "AI.EMPTY_MESSAGE": 20,
+        "AI.EMPTY_PROMPT": 21,
+        "AI.FILE_ANSWER": 22,
+        "AI.IMAGE_NOT_FOUND": 23,
+        "AI.IMAGE_TOO_LARGE": 24,
+        "AI.KEY_IN_FILE": 25,
+        "AI.KEY_REFUSED": 26,
+        "AI.LABEL_NOT_ALLOWED": 27,
+        "AI.MEMORY_FULL": 28,
+        "AI.MODEL_NOT_ALLOWED": 29,
+        "AI.NOT_SUPPORTED": 30,
+        "AI.NO_ACCESS_KEY": 31,
+        "AI.NO_CONNECTION": 32,
+        "AI.NO_ENDPOINT": 33,
+        "AI.NO_IMAGE": 34,
+        "AI.NO_IMAGES": 35,
+        "AI.NO_KEY": 36,
+        "AI.NO_LABELS": 37,
+        "AI.NO_MODEL": 38,
+        "AI.NO_MODERATION": 39,
+        "AI.NO_REGION": 40,
+        "AI.NO_VAULT": 41,
+        "AI.PERSON_LIMIT": 42,
+        "AI.PROMPT_INJECTION": 43,
+        "AI.REGION_NOT_ALLOWED": 44,
+        "AI.SECRET_IN_PROMPT": 45,
+        "AI.SKILL_NOT_FOUND": 46,
+        "AI.TOOL_BLOCKED": 47,
+        "AI.TOO_LARGE": 48,
+        "AI.TOO_MANY_IMAGES": 49,
+        "AI.TOO_MANY_VIDEOS": 50,
+        "AI.VIDEO_NOT_FOUND": 51,
+        "AI.VIDEO_TOO_LARGE": 52,
+        "AI.WORKDIR": 53
+      }
+    },
+    "ALERT": {
+      "number": 6,
+      "codes": {
+        "ALERT.NO_MESSAGE": 1,
+        "ALERT.TOO_MANY": 2
+      }
+    },
+    "APP": {
+      "number": 7,
+      "codes": {
+        "APP.PUBLISHER_GONE": 1
+      }
+    },
+    "APPLICATION": {
+      "number": 8,
+      "codes": {
+        "APPLICATION.BAD_VARIABLE_NAME": 1,
+        "APPLICATION.BAD_WINDOW_STATE": 2,
+        "APPLICATION.NO_LOCATION": 3,
+        "APPLICATION.NO_TARGET": 4,
+        "APPLICATION.OPEN_FAILED": 5,
+        "APPLICATION.UNSAFE_ARGUMENT": 6
+      }
+    },
+    "ASANA": {
+      "number": 9,
+      "codes": {
+        "ASANA.AMBIGUOUS_NAME": 1,
+        "ASANA.BAD_FORMAT": 2,
+        "ASANA.BAD_ID": 3,
+        "ASANA.BAD_INCLUDE": 4,
+        "ASANA.BAD_USER": 5,
+        "ASANA.CONFIRM_REQUIRED": 6,
+        "ASANA.MISSING_FILTER": 7,
+        "ASANA.MISSING_LOCATION": 8,
+        "ASANA.NOTHING_TO_UPDATE": 9,
+        "ASANA.NOT_FOUND": 10,
+        "ASANA.NO_DOWNLOAD": 11,
+        "ASANA.PREMIUM_REQUIRED": 12
+      }
+    },
+    "ASSISTANT": {
+      "number": 10,
+      "codes": {
+        "ASSISTANT.BAD_MODE": 1,
+        "ASSISTANT.EMPTY": 2,
+        "ASSISTANT.NOT_JSON": 3,
+        "ASSISTANT.NO_MODEL": 4,
+        "ASSISTANT.TOO_LONG": 5
+      }
+    },
+    "AWS_AI": {
+      "number": 11,
+      "codes": {
+        "AWS_AI.BAD_LANGUAGE": 1,
+        "AWS_AI.BAD_REGION": 2,
+        "AWS_AI.BAD_RESPONSE": 3,
+        "AWS_AI.NOTHING_TO_READ": 4,
+        "AWS_AI.NO_ACCESS_KEY": 5,
+        "AWS_AI.NO_SECRET_KEY": 6
+      }
+    },
+    "AZURE_AI": {
+      "number": 12,
+      "codes": {
+        "AZURE_AI.ANALYSIS_FAILED": 1,
+        "AZURE_AI.ANALYSIS_TIMEOUT": 2,
+        "AZURE_AI.BAD_CREDENTIAL_TYPE": 3,
+        "AZURE_AI.BAD_ENDPOINT": 4,
+        "AZURE_AI.BAD_FEATURE": 5,
+        "AZURE_AI.BAD_LANGUAGE": 6,
+        "AZURE_AI.BAD_MODEL": 7,
+        "AZURE_AI.BAD_PAGES": 8,
+        "AZURE_AI.BAD_RESPONSE": 9,
+        "AZURE_AI.BAD_URL": 10,
+        "AZURE_AI.DOCUMENT_ERROR": 11,
+        "AZURE_AI.NO_KEY": 12
+      }
+    },
+    "AZURE_DEVOPS": {
+      "number": 13,
+      "codes": {
+        "AZURE_DEVOPS.AMBIGUOUS_TESTER": 1,
+        "AZURE_DEVOPS.AUTH_FAILED": 2,
+        "AZURE_DEVOPS.BAD_AUTOMATION_STATUS": 3,
+        "AZURE_DEVOPS.BAD_DATE": 4,
+        "AZURE_DEVOPS.BAD_DATES": 5,
+        "AZURE_DEVOPS.BAD_ID": 6,
+        "AZURE_DEVOPS.BAD_OUTCOME": 7,
+        "AZURE_DEVOPS.BAD_PRIORITY": 8,
+        "AZURE_DEVOPS.BAD_REPOSITORY_ID": 9,
+        "AZURE_DEVOPS.BAD_RESULTS": 10,
+        "AZURE_DEVOPS.BAD_STAGE": 11,
+        "AZURE_DEVOPS.BAD_STEPS": 12,
+        "AZURE_DEVOPS.CONFIRM_REQUIRED": 13,
+        "AZURE_DEVOPS.MISSING_QUERY": 14,
+        "AZURE_DEVOPS.MISSING_REQUIREMENT": 15,
+        "AZURE_DEVOPS.MISSING_TEST_CASES": 16,
+        "AZURE_DEVOPS.NOTHING_TO_UPDATE": 17,
+        "AZURE_DEVOPS.NOT_ACTIVE": 18,
+        "AZURE_DEVOPS.NOT_FOUND": 19,
+        "AZURE_DEVOPS.NOT_YAML": 20,
+        "AZURE_DEVOPS.NO_REPOSITORY": 21,
+        "AZURE_DEVOPS.TESTER_NOT_FOUND": 22
+      }
+    },
+    "AZURE_VM": {
+      "number": 14,
+      "codes": {
+        "AZURE_VM.AUTH_FAILED": 1,
+        "AZURE_VM.BAD_CLIENT_ID": 2,
+        "AZURE_VM.BAD_CLOUD": 3,
+        "AZURE_VM.BAD_MODE": 4,
+        "AZURE_VM.BAD_RESOURCE_GROUP": 5,
+        "AZURE_VM.BAD_RESPONSE": 6,
+        "AZURE_VM.BAD_SUBSCRIPTION": 7,
+        "AZURE_VM.BAD_TENANT": 8,
+        "AZURE_VM.BAD_URL": 9,
+        "AZURE_VM.NOT_MANAGED_DISK": 10,
+        "AZURE_VM.NO_DISK": 11,
+        "AZURE_VM.NO_SECRET": 12,
+        "AZURE_VM.OPERATION_FAILED": 13,
+        "AZURE_VM.TIMEOUT": 14,
+        "AZURE_VM.UNREACHABLE": 15,
+        "AZURE_VM.WAIT_TIMEOUT": 16
+      }
+    },
+    "BOOLEAN": {
+      "number": 15,
+      "codes": {
+        "BOOLEAN.BAD_FORMULA": 1,
+        "BOOLEAN.BAD_OPERATOR": 2,
+        "BOOLEAN.EMPTY": 3,
+        "BOOLEAN.INVALID": 4
+      }
+    },
+    "BOX": {
+      "number": 16,
+      "codes": {
+        "BOX.ALREADY_EXISTS": 1,
+        "BOX.BAD_ID": 2,
+        "BOX.BAD_ITEM_TYPE": 3,
+        "BOX.FILE_EXISTS": 4,
+        "BOX.NO_COLLABORATOR": 5,
+        "BOX.UPLOAD_NOT_READY": 6
+      }
+    },
+    "BROWSER": {
+      "number": 17,
+      "codes": {
+        "BROWSER.BAD_ACTION": 1,
+        "BROWSER.BAD_ARGUMENT": 2,
+        "BROWSER.BAD_FUNCTION": 3,
+        "BROWSER.BAD_INDEX": 4,
+        "BROWSER.BAD_INPUT": 5,
+        "BROWSER.BAD_MATCH": 6,
+        "BROWSER.BAD_MODIFIER": 7,
+        "BROWSER.BAD_OBJECT": 8,
+        "BROWSER.BAD_PORT": 9,
+        "BROWSER.BAD_RETURN": 10,
+        "BROWSER.BAD_TYPE": 11,
+        "BROWSER.BAD_WINDOW": 12,
+        "BROWSER.BAD_XPATH": 13,
+        "BROWSER.CONNECTOR_NOT_CONNECTED": 14,
+        "BROWSER.DOWNLOAD_FAILED": 15,
+        "BROWSER.ERROR": 16,
+        "BROWSER.FILE_ERROR": 17,
+        "BROWSER.FILE_EXISTS": 18,
+        "BROWSER.FILE_NOT_FOUND": 19,
+        "BROWSER.FILE_TOO_LARGE": 20,
+        "BROWSER.HISTORY_TOO_SHORT": 21,
+        "BROWSER.INDEX_OUT_OF_RANGE": 22,
+        "BROWSER.NOTHING_PICKED": 23,
+        "BROWSER.NOT_A_FRAME": 24,
+        "BROWSER.NOT_A_TABLE": 25,
+        "BROWSER.NOT_FOUND": 26,
+        "BROWSER.NOT_INSTALLED": 27,
+        "BROWSER.NOT_LISTENING": 28,
+        "BROWSER.NOT_SUPPORTED": 29,
+        "BROWSER.NOT_VISIBLE": 30,
+        "BROWSER.NO_DOWNLOAD": 31,
+        "BROWSER.NO_ELEMENT": 32,
+        "BROWSER.NO_FIELDS": 33,
+        "BROWSER.NO_TAB": 34,
+        "BROWSER.OBJECT_NOT_FOUND": 35,
+        "BROWSER.PAGE_TIMEOUT": 36,
+        "BROWSER.PORT_IN_USE": 37,
+        "BROWSER.SIGN_IN_FAILED": 38,
+        "BROWSER.STILL_VISIBLE": 39,
+        "BROWSER.TIMEOUT": 40,
+        "BROWSER.VALUE_REQUIRED": 41,
+        "BROWSER.WINDOW_NOT_FOUND": 42
+      }
+    },
+    "CALENDAR": {
+      "number": 18,
+      "codes": {
+        "CALENDAR.NOT_FOUND": 1
+      }
+    },
+    "CHILD": {
+      "number": 19,
+      "codes": {
+        "CHILD.BAD_REPEAT": 1,
+        "CHILD.BAD_TIMEOUT": 2,
+        "CHILD.DEPTH": 3,
+        "CHILD.NO_AGENT": 4,
+        "CHILD.OUTPUT_MISSING": 5
+      }
+    },
+    "CLI": {
+      "number": 20,
+      "codes": {
+        "CLI.BAD_INPUT": 1,
+        "CLI.BAD_RESPONSE": 2,
+        "CLI.NO_KEY": 3,
+        "CLI.UNREACHABLE": 4,
+        "CLI.USAGE": 5
+      }
+    },
+    "CLIPBOARD": {
+      "number": 21,
+      "codes": {
+        "CLIPBOARD.BUSY": 1
+      }
+    },
+    "CODE": {
+      "number": 22,
+      "codes": {
+        "CODE.BAD_CALL": 1,
+        "CODE.BAD_ENTRY": 2,
+        "CODE.ENDED": 3,
+        "CODE.IO": 4,
+        "CODE.NO_CODE": 5,
+        "CODE.NO_RUNNER": 6,
+        "CODE.TOOLKIT_NOT_LISTED": 7
+      }
+    },
+    "COMMAND": {
+      "number": 23,
+      "codes": {
+        "COMMAND.BAD_PATTERN": 1,
+        "COMMAND.EXITED": 2,
+        "COMMAND.NO_SESSION": 3
+      }
+    },
+    "COMMS": {
+      "number": 24,
+      "codes": {
+        "COMMS.EMPTY": 1,
+        "COMMS.NO_COLUMN": 2,
+        "COMMS.NO_MESSAGES": 3,
+        "COMMS.NO_RULES": 4,
+        "COMMS.NO_WORDS": 5,
+        "COMMS.TOO_LARGE": 6
+      }
+    },
+    "CONNECTION": {
+      "number": 25,
+      "codes": {
+        "CONNECTION.INVALID": 1,
+        "CONNECTION.NOT_FOUND": 2,
+        "CONNECTION.SIGN_IN_FAILED": 3,
+        "CONNECTION.SIGN_IN_INCOMPLETE": 4,
+        "CONNECTION.WRONG_TOOLKIT": 5
+      }
+    },
+    "CONNECTOR": {
+      "number": 26,
+      "codes": {
+        "CONNECTOR.AWS_SETTINGS": 1,
+        "CONNECTOR.BAD_BODY": 2,
+        "CONNECTOR.BAD_DEFINITION": 3,
+        "CONNECTOR.BAD_JSON": 4,
+        "CONNECTOR.BAD_NAME": 5,
+        "CONNECTOR.BAD_REF": 6,
+        "CONNECTOR.BAD_REQUEST": 7,
+        "CONNECTOR.BAD_YAML": 8,
+        "CONNECTOR.CREDENTIAL_REQUIRED": 9,
+        "CONNECTOR.EMPTY_SPEC": 10,
+        "CONNECTOR.EXISTS": 11,
+        "CONNECTOR.FILE_NOT_FOUND": 12,
+        "CONNECTOR.HTTP_": 13,
+        "CONNECTOR.IO": 14,
+        "CONNECTOR.MISSING_BODY": 15,
+        "CONNECTOR.MISSING_BODY_FIELD": 16,
+        "CONNECTOR.MISSING_PARAMETER": 17,
+        "CONNECTOR.NOT_FOUND": 18,
+        "CONNECTOR.NO_CREDENTIAL": 19,
+        "CONNECTOR.NO_OPERATIONS": 20,
+        "CONNECTOR.NO_SERVER": 21,
+        "CONNECTOR.OAUTH_FAILED": 22,
+        "CONNECTOR.SPEC_NOT_FOUND": 23,
+        "CONNECTOR.TIMEOUT": 24,
+        "CONNECTOR.UNKNOWN_FORMAT": 25,
+        "CONNECTOR.UNKNOWN_OPERATION": 26,
+        "CONNECTOR.UNKNOWN_PARAMETER": 27,
+        "CONNECTOR.UNKNOWN_SCHEME": 28,
+        "CONNECTOR.UNREACHABLE": 29,
+        "CONNECTOR.UNSUPPORTED_AUTH": 30,
+        "CONNECTOR.UNSUPPORTED_VERSION": 31,
+        "CONNECTOR.YAML_UNSUPPORTED": 32
+      }
+    },
+    "CONVERT": {
+      "number": 27,
+      "codes": {
+        "CONVERT.BAD_PATTERN": 1,
+        "CONVERT.BAD_TYPE": 2,
+        "CONVERT.FAILED": 3
+      }
+    },
+    "CR": {
+      "number": 28,
+      "codes": {
+        "CR.AGENT_TAMPERED": 1,
+        "CR.APPROVAL_REQUIRED": 2,
+        "CR.BACKUP": 3,
+        "CR.BAD_BUNDLE": 4,
+        "CR.BAD_INPUT": 5,
+        "CR.BAD_ITEM": 6,
+        "CR.BAD_JSON": 7,
+        "CR.BAD_PATH": 8,
+        "CR.BAD_REGISTRATION_KEY": 9,
+        "CR.BAD_SCHEDULE": 10,
+        "CR.BAD_TRIGGER": 11,
+        "CR.CONFLICT": 12,
+        "CR.COPY_TO_PRIVATE": 13,
+        "CR.CSRF": 14,
+        "CR.DB_CONFIG": 15,
+        "CR.DB_COPY": 16,
+        "CR.DB_ERROR": 17,
+        "CR.DB_NEWER": 18,
+        "CR.DB_SETUP": 19,
+        "CR.DB_UNAVAILABLE": 20,
+        "CR.DB_UPGRADE_NEEDED": 21,
+        "CR.DELETED": 22,
+        "CR.DEVICE_DISABLED": 23,
+        "CR.DR_NOT_READY": 24,
+        "CR.DR_RECORD": 25,
+        "CR.DUPLICATE_ID": 26,
+        "CR.DUPLICATE_REFERENCE": 27,
+        "CR.FILE_TYPE_BLOCKED": 28,
+        "CR.FORBIDDEN": 29,
+        "CR.GIT": 30,
+        "CR.HTTPS_REQUIRED": 31,
+        "CR.INTERNAL": 32,
+        "CR.INVALID_BOT": 33,
+        "CR.IN_USE": 34,
+        "CR.IO": 35,
+        "CR.IP_BLOCKED": 36,
+        "CR.LICENSE_CITIZEN": 37,
+        "CR.LICENSE_EXPIRED": 38,
+        "CR.LICENSE_FEATURE": 39,
+        "CR.LICENSE_LIMIT": 40,
+        "CR.LICENSE_REQUIRED": 41,
+        "CR.LINK_EXPIRED": 42,
+        "CR.LINK_INVALID": 43,
+        "CR.LOCKED": 44,
+        "CR.LOCKED_OUT": 45,
+        "CR.LOGIN_FAILED": 46,
+        "CR.MAIL_NOT_READ": 47,
+        "CR.MAIL_NOT_SENT": 48,
+        "CR.MAIL_OWNER_GONE": 49,
+        "CR.MFA_EXPIRED": 50,
+        "CR.MFA_SETUP_REQUIRED": 51,
+        "CR.MFA_WRONG_CODE": 52,
+        "CR.MS_SIGNIN": 53,
+        "CR.NOTICE_NOT_ACCEPTED": 54,
+        "CR.NOTIFY_FAILED": 55,
+        "CR.NOT_AN_AGENT": 56,
+        "CR.NOT_ASKED": 57,
+        "CR.NOT_CHECKED_OUT": 58,
+        "CR.NOT_FOUND": 59,
+        "CR.NOT_SERVERLESS": 60,
+        "CR.NO_DEFAULT_RUNNER": 61,
+        "CR.NO_PRODUCTION": 62,
+        "CR.NO_RUNNER": 63,
+        "CR.NO_RUNNER_PACKAGE": 64,
+        "CR.PASSWORD_CHANGE_REQUIRED": 65,
+        "CR.POLICY_VIOLATION": 66,
+        "CR.PORT_IN_USE": 67,
+        "CR.PROMOTE_FAILED": 68,
+        "CR.RATE_LIMITED": 69,
+        "CR.REGISTRATION_CLOSED": 70,
+        "CR.RUNNER_OFFLINE": 71,
+        "CR.SCALE_FAILED": 72,
+        "CR.SCREEN_OFF": 73,
+        "CR.SIEM_FAILED": 74,
+        "CR.STORAGE": 75,
+        "CR.SYSLOG_FAILED": 76,
+        "CR.TARGET_NOT_ALLOWED": 77,
+        "CR.TLS_CONFIG": 78,
+        "CR.TOOLKIT_DISABLED": 79,
+        "CR.TOO_LARGE": 80,
+        "CR.TRIGGER_DISABLED": 81,
+        "CR.TRIGGER_SIGN_IN": 82,
+        "CR.UNAUTHENTICATED": 83,
+        "CR.USER_DISABLED": 84,
+        "CR.VAULT_ERROR": 85,
+        "CR.VAULT_KEY": 86,
+        "CR.VAULT_TAMPERED": 87,
+        "CR.WEAK_PASSWORD": 88
+      }
+    },
+    "CREDMAN": {
+      "number": 29,
+      "codes": {
+        "CREDMAN.BAD_ENCODING": 1,
+        "CREDMAN.BAD_FILTER": 2,
+        "CREDMAN.BAD_PERSIST": 3,
+        "CREDMAN.BAD_TARGET": 4,
+        "CREDMAN.FAILED": 5,
+        "CREDMAN.INVALID": 6,
+        "CREDMAN.NOT_FOUND": 7,
+        "CREDMAN.NO_PROFILE": 8,
+        "CREDMAN.NO_SECRET": 9,
+        "CREDMAN.NO_TARGET": 10,
+        "CREDMAN.TOO_LONG": 11
+      }
+    },
+    "CRYPTO": {
+      "number": 30,
+      "codes": {
+        "CRYPTO.BAD_ALGORITHM": 1,
+        "CRYPTO.BAD_FORMAT": 2,
+        "CRYPTO.BAD_KEY": 3,
+        "CRYPTO.BAD_KEY_SIZE": 4,
+        "CRYPTO.BAD_OPTION": 5,
+        "CRYPTO.KEY_EXISTS": 6,
+        "CRYPTO.KEY_FORMAT": 7,
+        "CRYPTO.NOT_ENCRYPTED": 8,
+        "CRYPTO.TOO_LONG": 9,
+        "CRYPTO.WRONG_KEY": 10
+      }
+    },
+    "CSV": {
+      "number": 31,
+      "codes": {
+        "CSV.BAD_DELIMITER": 1,
+        "CSV.BAD_OPTION": 2,
+        "CSV.NO_SOURCE": 3,
+        "CSV.UNCLOSED_QUOTE": 4
+      }
+    },
+    "CURRENCY": {
+      "number": 32,
+      "codes": {
+        "CURRENCY.BAD_CODE": 1,
+        "CURRENCY.BAD_DATE": 2,
+        "CURRENCY.BAD_DECIMALS": 3,
+        "CURRENCY.BAD_PATH": 4,
+        "CURRENCY.BAD_RATE": 5,
+        "CURRENCY.BAD_RESPONSE": 6,
+        "CURRENCY.BAD_SOURCE": 7,
+        "CURRENCY.DATE_NOT_SUPPORTED": 8,
+        "CURRENCY.NO_AMOUNT": 9,
+        "CURRENCY.NO_BASE": 10,
+        "CURRENCY.NO_RATES": 11,
+        "CURRENCY.NO_RATE_FOR_DATE": 12,
+        "CURRENCY.NO_URL": 13,
+        "CURRENCY.UNKNOWN_CURRENCY": 14
+      }
+    },
+    "DATA": {
+      "number": 33,
+      "codes": {
+        "DATA.BAD_FILTER": 1,
+        "DATA.BAD_NAME": 2,
+        "DATA.BAD_OP": 3,
+        "DATA.BAD_PATH": 4,
+        "DATA.BAD_VALUE": 5,
+        "DATA.DUPLICATE": 6,
+        "DATA.EXISTS": 7,
+        "DATA.FULL": 8,
+        "DATA.IO": 9,
+        "DATA.MISSING": 10,
+        "DATA.NOT_FOUND": 11,
+        "DATA.NO_FIELD": 12,
+        "DATA.REQUIRED": 13,
+        "DATA.TOO_LARGE": 14
+      }
+    },
+    "DATABRICKS": {
+      "number": 34,
+      "codes": {
+        "DATABRICKS.AMBIGUOUS_NAME": 1,
+        "DATABRICKS.BAD_ID": 2,
+        "DATABRICKS.BAD_PATH": 3,
+        "DATABRICKS.BAD_RESPONSE": 4,
+        "DATABRICKS.CLUSTER_FAILED": 5,
+        "DATABRICKS.FILE_EXISTS": 6,
+        "DATABRICKS.NOT_FOUND": 7,
+        "DATABRICKS.NO_CLIENT_SECRET": 8,
+        "DATABRICKS.NO_SIGN_IN": 9,
+        "DATABRICKS.NO_SQL": 10,
+        "DATABRICKS.RUN_FAILED": 11,
+        "DATABRICKS.SIGN_IN_FAILED": 12,
+        "DATABRICKS.STATEMENT_CANCELED": 13,
+        "DATABRICKS.STATEMENT_FAILED": 14,
+        "DATABRICKS.STILL_RUNNING": 15,
+        "DATABRICKS.WAIT_TIMEOUT": 16
+      }
+    },
+    "DATATABLE": {
+      "number": 35,
+      "codes": {
+        "DATATABLE.NOT_A_NUMBER": 1
+      }
+    },
+    "DATETIME": {
+      "number": 36,
+      "codes": {
+        "DATETIME.BAD_AMOUNT": 1,
+        "DATETIME.BAD_HOLIDAY": 2,
+        "DATETIME.BAD_PART": 3,
+        "DATETIME.BAD_PATTERN": 4,
+        "DATETIME.BAD_UNIT": 5,
+        "DATETIME.BAD_WEEKEND": 6,
+        "DATETIME.BAD_ZONE": 7,
+        "DATETIME.CALENDAR_NOT_FOUND": 8,
+        "DATETIME.MISSING": 9,
+        "DATETIME.NO_COMMAND_CENTER": 10,
+        "DATETIME.PARSE_FAILED": 11
+      }
+    },
+    "DB": {
+      "number": 37,
+      "codes": {
+        "DB.BAD_DELIMITER": 1,
+        "DB.BAD_DRIVER": 2,
+        "DB.BAD_FILE": 3,
+        "DB.BAD_INPUT": 4,
+        "DB.BAD_NAME": 5,
+        "DB.BAD_PARAMETER": 6,
+        "DB.COLUMN_MISMATCH": 7,
+        "DB.CONNECT_FAILED": 8,
+        "DB.EXPORT_FAILED": 9,
+        "DB.FILE_EXISTS": 10,
+        "DB.NO_COLUMNS": 11,
+        "DB.NO_DRIVER": 12,
+        "DB.NO_RESULT": 13,
+        "DB.NO_SECRET": 14,
+        "DB.READ_ONLY": 15,
+        "DB.SQL_ERROR": 16,
+        "DB.TABLE_NOT_FOUND": 17
+      }
+    },
+    "DEBUG": {
+      "number": 38,
+      "codes": {
+        "DEBUG.BAD_COMMAND": 1,
+        "DEBUG.BAD_EXPRESSION": 2,
+        "DEBUG.NOT_STOPPED": 3,
+        "DEBUG.READ_ONLY": 4,
+        "DEBUG.SECRET": 5,
+        "DEBUG.UNSUPPORTED": 6
+      }
+    },
+    "DELAY": {
+      "number": 39,
+      "codes": {
+        "DELAY.BAD_RANGE": 1,
+        "DELAY.BAD_UNIT": 2,
+        "DELAY.BAD_VALUE": 3
+      }
+    },
+    "DESKTOP": {
+      "number": 40,
+      "codes": {
+        "DESKTOP.BAD_AREA": 1,
+        "DESKTOP.BAD_BUTTON": 2,
+        "DESKTOP.BAD_DURATION": 3,
+        "DESKTOP.BAD_FILE_TYPE": 4,
+        "DESKTOP.BAD_KEY": 5,
+        "DESKTOP.BAD_OPTION": 6,
+        "DESKTOP.BAD_POINT": 7,
+        "DESKTOP.CANCELLED": 8,
+        "DESKTOP.DIALOG_FAILED": 9,
+        "DESKTOP.FAILED": 10,
+        "DESKTOP.INPUT_TIMEOUT": 11,
+        "DESKTOP.KEY_STATE_UNCHANGED": 12,
+        "DESKTOP.NEEDS_ADMIN": 13,
+        "DESKTOP.NOTHING_TO_TYPE": 14,
+        "DESKTOP.NOT_A_CREDENTIAL": 15,
+        "DESKTOP.NO_DISPLAY": 16,
+        "DESKTOP.NO_POINTER": 17,
+        "DESKTOP.NO_SESSION": 18,
+        "DESKTOP.NO_TEXT": 19,
+        "DESKTOP.NO_WINDOW": 20,
+        "DESKTOP.UNTYPABLE": 21,
+        "DESKTOP.WINDOW_NOT_FOUND": 22,
+        "DESKTOP.WINDOW_UNAVAILABLE": 23
+      }
+    },
+    "DESKTOP_UI": {
+      "number": 41,
+      "codes": {
+        "DESKTOP_UI.BAD_ACTION": 1,
+        "DESKTOP_UI.BAD_INPUT": 2,
+        "DESKTOP_UI.BAD_OBJECT": 3,
+        "DESKTOP_UI.BAD_OPTION": 4,
+        "DESKTOP_UI.BAD_STATE": 5,
+        "DESKTOP_UI.BRIDGE_FAILED": 6,
+        "DESKTOP_UI.BRIDGE_STOPPED": 7,
+        "DESKTOP_UI.BRIDGE_TIMEOUT": 8,
+        "DESKTOP_UI.ITEM_NOT_FOUND": 9,
+        "DESKTOP_UI.NOT_IN_BACKGROUND": 10,
+        "DESKTOP_UI.NO_CELL": 11,
+        "DESKTOP_UI.NO_ITEM": 12,
+        "DESKTOP_UI.NO_PROPERTY": 13,
+        "DESKTOP_UI.NO_TEXT": 14,
+        "DESKTOP_UI.OBJECT_NOT_FOUND": 15,
+        "DESKTOP_UI.UNKNOWN_PROPERTY": 16,
+        "DESKTOP_UI.WAIT_TIMEOUT": 17
+      }
+    },
+    "DICT": {
+      "number": 42,
+      "codes": {
+        "DICT.BAD_POSITION": 1,
+        "DICT.KEY_NOT_FOUND": 2,
+        "DICT.NO_KEY": 3
+      }
+    },
+    "DLL": {
+      "number": 43,
+      "codes": {
+        "DLL.BAD_ARGUMENT": 1,
+        "DLL.BAD_CONVENTION": 2,
+        "DLL.BAD_NAME": 3,
+        "DLL.BAD_TYPE": 4,
+        "DLL.NOT_FOUND": 5,
+        "DLL.NO_LIBRARY": 6
+      }
+    },
+    "DOCS": {
+      "number": 44,
+      "codes": {
+        "DOCS.BAD_ANSWER": 1,
+        "DOCS.BAD_FIELDS": 2,
+        "DOCS.BAD_KIND": 3,
+        "DOCS.EMAIL": 4,
+        "DOCS.FAILED": 5,
+        "DOCS.FILE_TYPE": 6,
+        "DOCS.MS_SIGNIN": 7,
+        "DOCS.NOT_AVAILABLE": 8,
+        "DOCS.NOT_SET_UP": 9,
+        "DOCS.NO_DOCUMENT": 10,
+        "DOCS.NO_PROCESS": 11,
+        "DOCS.REFUSED": 12,
+        "DOCS.STARTING": 13,
+        "DOCS.TIMEOUT": 14,
+        "DOCS.TOKEN": 15,
+        "DOCS.UNAVAILABLE": 16,
+        "DOCS.VERSION_CHANGED": 17,
+        "DOCS.WAIT_TIMEOUT": 18
+      }
+    },
+    "DOCUSIGN": {
+      "number": 45,
+      "codes": {
+        "DOCUSIGN.BAD_ACCOUNT": 1,
+        "DOCUSIGN.BAD_DOCUMENT": 2,
+        "DOCUSIGN.BAD_ID": 3,
+        "DOCUSIGN.BAD_RECIPIENT": 4,
+        "DOCUSIGN.NOTHING_TO_UPDATE": 5,
+        "DOCUSIGN.NOT_FOUND": 6,
+        "DOCUSIGN.NO_BASE_URL": 7,
+        "DOCUSIGN.NO_DOCUMENTS": 8,
+        "DOCUSIGN.NO_REASON": 9,
+        "DOCUSIGN.NO_SIGNERS": 10
+      }
+    },
+    "DOTNET": {
+      "number": 46,
+      "codes": {
+        "DOTNET.BAD_INPUT": 1,
+        "DOTNET.FAILED": 2,
+        "DOTNET.MISSING": 3,
+        "DOTNET.NO_CODE": 4,
+        "DOTNET.NO_SESSION": 5
+      }
+    },
+    "EC2": {
+      "number": 47,
+      "codes": {
+        "EC2.BAD_COUNT": 1,
+        "EC2.BAD_INSTANCE_ID": 2,
+        "EC2.BAD_OWNER": 3,
+        "EC2.BAD_REGION": 4,
+        "EC2.BAD_RESPONSE": 5,
+        "EC2.BAD_SIZE": 6,
+        "EC2.BAD_SNAPSHOT_ID": 7,
+        "EC2.BAD_STATE": 8,
+        "EC2.BAD_TYPE": 9,
+        "EC2.BAD_VOLUME_ID": 10,
+        "EC2.BAD_VOLUME_TYPE": 11,
+        "EC2.BAD_ZONE": 12,
+        "EC2.INSTANCE_NOT_FOUND": 13,
+        "EC2.NO_ACCESS_KEY": 14,
+        "EC2.NO_DEVICE": 15,
+        "EC2.NO_INSTANCES": 16,
+        "EC2.NO_SECRET_KEY": 17,
+        "EC2.NO_TAGS": 18,
+        "EC2.TIMEOUT": 19,
+        "EC2.UNREACHABLE": 20,
+        "EC2.WAIT_TIMEOUT": 21
+      }
+    },
+    "EMAIL": {
+      "number": 48,
+      "codes": {
+        "EMAIL.AUTH_FAILED": 1,
+        "EMAIL.BAD_ADDRESS": 2,
+        "EMAIL.BAD_INPUT": 3,
+        "EMAIL.ERROR": 4,
+        "EMAIL.MSG_UNAVAILABLE": 5,
+        "EMAIL.NOT_FOUND": 6,
+        "EMAIL.NOT_SUPPORTED": 7,
+        "EMAIL.NO_CREDENTIAL": 8,
+        "EMAIL.NO_FOLDER": 9,
+        "EMAIL.NO_RECIPIENT": 10,
+        "EMAIL.NO_SENDER": 11,
+        "EMAIL.NO_SMTP": 12,
+        "EMAIL.READ_FAILED": 13,
+        "EMAIL.UNREACHABLE": 14
+      }
+    },
+    "ENCODING": {
+      "number": 49,
+      "codes": {
+        "ENCODING.INVALID": 1
+      }
+    },
+    "EVENTS": {
+      "number": 50,
+      "codes": {
+        "EVENTS.ADDRESS_BLOCKED": 1
+      }
+    },
+    "EXCEL": {
+      "number": 51,
+      "codes": {
+        "EXCEL.AUTOFIT_FAILED": 1,
+        "EXCEL.BAD_CELL": 2,
+        "EXCEL.BAD_CLEAR": 3,
+        "EXCEL.BAD_COLOR": 4,
+        "EXCEL.BAD_COLUMN": 5,
+        "EXCEL.BAD_COUNT": 6,
+        "EXCEL.BAD_DIRECTION": 7,
+        "EXCEL.BAD_FILTER": 8,
+        "EXCEL.BAD_FORMAT": 9,
+        "EXCEL.BAD_FORMULA": 10,
+        "EXCEL.BAD_FUNCTION": 11,
+        "EXCEL.BAD_HEADER": 12,
+        "EXCEL.BAD_LINK": 13,
+        "EXCEL.BAD_MOVE": 14,
+        "EXCEL.BAD_NAME": 15,
+        "EXCEL.BAD_OPERATOR": 16,
+        "EXCEL.BAD_OPTION": 17,
+        "EXCEL.BAD_PASTE": 18,
+        "EXCEL.BAD_PATH": 19,
+        "EXCEL.BAD_POSITION": 20,
+        "EXCEL.BAD_RANGE": 21,
+        "EXCEL.BAD_ROW": 22,
+        "EXCEL.BAD_SHEET": 23,
+        "EXCEL.BAD_SHEET_NAME": 24,
+        "EXCEL.BAD_SHIFT": 25,
+        "EXCEL.BAD_SIZE": 26,
+        "EXCEL.BAD_STYLE": 27,
+        "EXCEL.COLUMN_EXISTS": 28,
+        "EXCEL.EMPTY": 29,
+        "EXCEL.EMPTY_FIND": 30,
+        "EXCEL.EXISTS": 31,
+        "EXCEL.LAST_COLUMN": 32,
+        "EXCEL.LAST_SHEET": 33,
+        "EXCEL.LAST_VISIBLE_SHEET": 34,
+        "EXCEL.NOTHING_TO_LOCK": 35,
+        "EXCEL.NOTHING_TO_UNLOCK": 36,
+        "EXCEL.NOT_FOUND": 37,
+        "EXCEL.NOT_SUPPORTED": 38,
+        "EXCEL.NO_EMPTY_CELL": 39,
+        "EXCEL.NO_LINK": 40,
+        "EXCEL.NO_SELECTION": 41,
+        "EXCEL.NO_SHEET": 42,
+        "EXCEL.NO_TABLE": 43,
+        "EXCEL.NO_TOKEN": 44,
+        "EXCEL.NO_VALUES": 45,
+        "EXCEL.OPEN_FAILED": 46,
+        "EXCEL.OVERLAP": 47,
+        "EXCEL.PASSWORD_REQUIRED": 48,
+        "EXCEL.READ_ONLY": 49,
+        "EXCEL.SAVE_FAILED": 50,
+        "EXCEL.SHEET_EXISTS": 51,
+        "EXCEL.WRONG_EDIT_PASSWORD": 52,
+        "EXCEL.WRONG_PASSWORD": 53,
+        "EXCEL.XLSX_ONLY": 54
+      }
+    },
+    "EXCEL_DESKTOP": {
+      "number": 52,
+      "codes": {
+        "EXCEL_DESKTOP.BAD_FORMAT": 1,
+        "EXCEL_DESKTOP.BAD_MACRO": 2,
+        "EXCEL_DESKTOP.BAD_PAGES": 3,
+        "EXCEL_DESKTOP.BAD_QUALITY": 4,
+        "EXCEL_DESKTOP.EXISTS": 5,
+        "EXCEL_DESKTOP.FAILED": 6,
+        "EXCEL_DESKTOP.NOT_INSTALLED": 7,
+        "EXCEL_DESKTOP.NO_SESSION": 8,
+        "EXCEL_DESKTOP.NO_WORKBOOK": 9,
+        "EXCEL_DESKTOP.PDF_UNAVAILABLE": 10,
+        "EXCEL_DESKTOP.TOO_MANY_ARGS": 11,
+        "EXCEL_DESKTOP.WRONG_PASSWORD": 12
+      }
+    },
+    "EXCEL_OPEN": {
+      "number": 53,
+      "codes": {
+        "EXCEL_OPEN.BAD_RANGE": 1,
+        "EXCEL_OPEN.NO_VALUES": 2
+      }
+    },
+    "EXCHANGE": {
+      "number": 54,
+      "codes": {
+        "EXCHANGE.ACCESS_DENIED": 1,
+        "EXCHANGE.AUTH_FAILED": 2,
+        "EXCHANGE.BAD_ADDRESS": 3,
+        "EXCHANGE.BAD_INPUT": 4,
+        "EXCHANGE.BAD_RESPONSE": 5,
+        "EXCHANGE.BAD_URL": 6,
+        "EXCHANGE.HTTP_ERROR": 7,
+        "EXCHANGE.NOT_FOUND": 8,
+        "EXCHANGE.NO_FOLDER": 9,
+        "EXCHANGE.NO_MAILBOX": 10,
+        "EXCHANGE.NO_SECRET": 11,
+        "EXCHANGE.NO_USER": 12,
+        "EXCHANGE.SERVER_BUSY": 13,
+        "EXCHANGE.SERVER_ERROR": 14,
+        "EXCHANGE.TIMEOUT": 15,
+        "EXCHANGE.TLS_SETUP_FAILED": 16,
+        "EXCHANGE.TOO_LARGE": 17,
+        "EXCHANGE.UNREACHABLE": 18
+      }
+    },
+    "EXPR": {
+      "number": 55,
+      "codes": {
+        "EXPR.DIV_ZERO": 1,
+        "EXPR.INVALID": 2
+      }
+    },
+    "FILE": {
+      "number": 56,
+      "codes": {
+        "FILE.BAD_BASE64": 1,
+        "FILE.BAD_ENCODING": 2,
+        "FILE.BAD_NAME": 3,
+        "FILE.BAD_OPERATOR": 4,
+        "FILE.BAD_OPTION": 5,
+        "FILE.BAD_RULE": 6,
+        "FILE.BAD_TARGET": 7,
+        "FILE.EXISTS": 8,
+        "FILE.IO": 9,
+        "FILE.IO_ERROR": 10,
+        "FILE.NOT_CREATED": 11,
+        "FILE.NOT_FOUND": 12,
+        "FILE.NO_COMMAND_CENTER": 13,
+        "FILE.NO_FILES": 14,
+        "FILE.NO_MATCH": 15,
+        "FILE.NO_PATH": 16,
+        "FILE.OUTSIDE_WORKSPACE": 17,
+        "FILE.READ_FAILED": 18,
+        "FILE.TOO_LARGE": 19,
+        "FILE.WAIT_TIMEOUT": 20,
+        "FILE.WRITE_FAILED": 21
+      }
+    },
+    "FLOW": {
+      "number": 57,
+      "codes": {
+        "FLOW.BAD_BREAK": 1,
+        "FLOW.BAD_CONDITION": 2,
+        "FLOW.BAD_EXIT_SUBFLOW": 3,
+        "FLOW.BAD_GOTO": 4,
+        "FLOW.INVALID": 5,
+        "FLOW.SCHEMA_MISSING": 6,
+        "FLOW.UNKNOWN_ACTION": 7,
+        "FLOW.UNKNOWN_CONDITION": 8,
+        "FLOW.UNKNOWN_ITERATOR": 9
+      }
+    },
+    "FOLDER": {
+      "number": 58,
+      "codes": {
+        "FOLDER.BAD_NAME": 1,
+        "FOLDER.BAD_OPTION": 2,
+        "FOLDER.BAD_TARGET": 3,
+        "FOLDER.EXISTS": 4,
+        "FOLDER.IO_ERROR": 5,
+        "FOLDER.NOT_EMPTY": 6,
+        "FOLDER.NOT_FOUND": 7,
+        "FOLDER.OPEN_FAILED": 8,
+        "FOLDER.PROTECTED": 9
+      }
+    },
+    "FORMS": {
+      "number": 59,
+      "codes": {
+        "FORMS.BAD_COLOR": 1,
+        "FORMS.BAD_FIELD": 2,
+        "FORMS.BAD_FORM": 3,
+        "FORMS.BAD_KIND": 4,
+        "FORMS.BAD_MODE": 5,
+        "FORMS.ELEMENT_NOT_FOUND": 6,
+        "FORMS.NOT_AN_AREA": 7,
+        "FORMS.NOT_A_FIELD": 8,
+        "FORMS.NOT_A_LIST": 9,
+        "FORMS.NOT_OPEN": 10,
+        "FORMS.NO_BROWSER": 11,
+        "FORMS.NO_DESKTOP": 12,
+        "FORMS.NO_WINDOW": 13,
+        "FORMS.SERVER_FAILED": 14,
+        "FORMS.TIMEOUT": 15,
+        "FORMS.WINDOWS_ONLY": 16
+      }
+    },
+    "FUZZY": {
+      "number": 60,
+      "codes": {
+        "FUZZY.BAD_ALGORITHM": 1,
+        "FUZZY.BAD_THRESHOLD": 2,
+        "FUZZY.NO_TEXT": 3
+      }
+    },
+    "GITHUB": {
+      "number": 61,
+      "codes": {
+        "GITHUB.BAD_NAME": 1,
+        "GITHUB.BAD_OWNER_TYPE": 2,
+        "GITHUB.NOTHING_TO_UPDATE": 3,
+        "GITHUB.NOT_A_FILE": 4,
+        "GITHUB.NOT_MERGEABLE": 5,
+        "GITHUB.NO_CONTENT": 6,
+        "GITHUB.RATE_LIMITED": 7
+      }
+    },
+    "GLOBALS": {
+      "number": 62,
+      "codes": {
+        "GLOBALS.BAD_NAME": 1,
+        "GLOBALS.DENIED": 2,
+        "GLOBALS.INVALID": 3,
+        "GLOBALS.NOT_FOUND": 4,
+        "GLOBALS.NO_VALUE": 5,
+        "GLOBALS.READ_ONLY": 6,
+        "GLOBALS.SECRET": 7,
+        "GLOBALS.TOO_LARGE": 8,
+        "GLOBALS.WRONG_TYPE": 9
+      }
+    },
+    "GOOGLE": {
+      "number": 63,
+      "codes": {
+        "GOOGLE.AMBIGUOUS": 1,
+        "GOOGLE.BAD_ADDRESS": 2,
+        "GOOGLE.BAD_INPUT": 3,
+        "GOOGLE.BAD_RESPONSE": 4,
+        "GOOGLE.BAD_SUBJECT": 5,
+        "GOOGLE.NOTHING_TO_FORMAT": 6,
+        "GOOGLE.NOT_FOUND": 7,
+        "GOOGLE.NO_CONTENT": 8,
+        "GOOGLE.NO_LABEL": 9,
+        "GOOGLE.NO_RECIPIENT": 10,
+        "GOOGLE.NO_SHEET": 11,
+        "GOOGLE.UPLOAD_FAILED": 12
+      }
+    },
+    "GOOGLE_AI": {
+      "number": 64,
+      "codes": {
+        "GOOGLE_AI.AUTH_FAILED": 1,
+        "GOOGLE_AI.BAD_CREDENTIAL_TYPE": 2,
+        "GOOGLE_AI.BAD_ENDPOINT": 3,
+        "GOOGLE_AI.BAD_KEY_FILE": 4,
+        "GOOGLE_AI.BAD_LANGUAGE": 5,
+        "GOOGLE_AI.BAD_LOCATION": 6,
+        "GOOGLE_AI.BAD_PROCESSOR": 7,
+        "GOOGLE_AI.BAD_PROJECT": 8,
+        "GOOGLE_AI.BAD_URL": 9,
+        "GOOGLE_AI.IMAGE_ERROR": 10,
+        "GOOGLE_AI.NO_CREDENTIAL": 11,
+        "GOOGLE_AI.NO_PROJECT": 12,
+        "GOOGLE_AI.TOKEN_REQUIRED": 13,
+        "GOOGLE_AI.UNKNOWN_FILE_TYPE": 14
+      }
+    },
+    "GOTO": {
+      "number": 65,
+      "codes": {
+        "GOTO.LIMIT": 1
+      }
+    },
+    "HTTP": {
+      "number": 66,
+      "codes": {
+        "HTTP.BAD_CERTIFICATE": 1,
+        "HTTP.BAD_PROXY": 2,
+        "HTTP.CERTIFICATE_NOT_FOUND": 3,
+        "HTTP.TLS_SETUP_FAILED": 4
+      }
+    },
+    "IDP": {
+      "number": 67,
+      "codes": {
+        "IDP.BAD_ANSWER": 1,
+        "IDP.BAD_EXAMPLES": 2,
+        "IDP.BAD_RULE": 3,
+        "IDP.BAD_TYPE": 4,
+        "IDP.NO_FIELDS": 5,
+        "IDP.NO_TYPE": 6,
+        "IDP.NO_TYPES": 7
+      }
+    },
+    "IMAGE": {
+      "number": 68,
+      "codes": {
+        "IMAGE.BAD_COMPRESSION": 1,
+        "IMAGE.BAD_INTERVAL": 2,
+        "IMAGE.BAD_OCCURRENCE": 3,
+        "IMAGE.BAD_OPTION": 4,
+        "IMAGE.BAD_POSITION": 5,
+        "IMAGE.BAD_QUALITY": 6,
+        "IMAGE.BAD_REGION": 7,
+        "IMAGE.BAD_REPEAT": 8,
+        "IMAGE.BAD_TIMEOUT": 9,
+        "IMAGE.NOT_FOUND": 10,
+        "IMAGE.NOT_STEADY": 11,
+        "IMAGE.NO_CHANGE": 12,
+        "IMAGE.NO_WINDOW": 13,
+        "IMAGE.SIZE_MISMATCH": 14,
+        "IMAGE.STILL_VISIBLE": 15,
+        "IMAGE.UNSUPPORTED": 16,
+        "IMAGE.WINDOW_UNAVAILABLE": 17
+      }
+    },
+    "INSIGHTS": {
+      "number": 69,
+      "codes": {
+        "INSIGHTS.BAD_CATEGORY": 1,
+        "INSIGHTS.BAD_TRANSACTION": 2,
+        "INSIGHTS.NOT_OPEN": 3,
+        "INSIGHTS.NO_VARIABLES": 4,
+        "INSIGHTS.RESERVED_NAME": 5,
+        "INSIGHTS.SECRET": 6
+      }
+    },
+    "INTERRUPT": {
+      "number": 70,
+      "codes": {
+        "INTERRUPT.BAD_RULE": 1,
+        "INTERRUPT.NO_REPOSITORY": 2,
+        "INTERRUPT.NO_SESSION": 3
+      }
+    },
+    "JAVA": {
+      "number": 71,
+      "codes": {
+        "JAVA.NOT_INSTALLED": 1,
+        "JAVA.SETUP": 2
+      }
+    },
+    "JAVA_APPS": {
+      "number": 72,
+      "codes": {
+        "JAVA_APPS.ATTACH_FAILED": 1,
+        "JAVA_APPS.BAD_INPUT": 2,
+        "JAVA_APPS.FAILED": 3,
+        "JAVA_APPS.NOT_INSTALLED": 4,
+        "JAVA_APPS.NOT_REACHABLE": 5,
+        "JAVA_APPS.OBJECT_NOT_FOUND": 6,
+        "JAVA_APPS.PICK_TIMEOUT": 7
+      }
+    },
+    "JIRA": {
+      "number": 73,
+      "codes": {
+        "JIRA.BAD_COMMENT_ID": 1,
+        "JIRA.BAD_DATE": 2,
+        "JIRA.BAD_FIELD": 3,
+        "JIRA.BAD_ID": 4,
+        "JIRA.BAD_KEY": 5,
+        "JIRA.BAD_LABEL": 6,
+        "JIRA.BAD_PROJECT_KEY": 7,
+        "JIRA.BAD_VISIBILITY": 8,
+        "JIRA.NO_CATEGORY": 9,
+        "JIRA.NO_FIELDS": 10,
+        "JIRA.NO_LEAD": 11,
+        "JIRA.NO_TRANSITION": 12,
+        "JIRA.USER_NOT_FOUND": 13
+      }
+    },
+    "JOBS": {
+      "number": 74,
+      "codes": {
+        "JOBS.BAD_CALL": 1,
+        "JOBS.NOT_AVAILABLE": 2,
+        "JOBS.NOT_FOUND": 3,
+        "JOBS.NOT_RUNNING": 4,
+        "JOBS.NO_ID": 5,
+        "JOBS.NO_USER": 6,
+        "JOBS.SELF": 7,
+        "JOBS.TIMEOUT": 8
+      }
+    },
+    "JSON": {
+      "number": 75,
+      "codes": {
+        "JSON.BAD_INDENT": 1,
+        "JSON.BAD_OPTION": 2,
+        "JSON.BAD_PATH": 3,
+        "JSON.BAD_SCHEMA": 4,
+        "JSON.BAD_TYPE": 5,
+        "JSON.CONVERT_FAILED": 6,
+        "JSON.INVALID": 7,
+        "JSON.NODE_EXISTS": 8,
+        "JSON.NOT_AN_ARRAY": 9,
+        "JSON.NOT_A_DOCUMENT": 10,
+        "JSON.NOT_OBJECTS": 11,
+        "JSON.NO_SOURCE": 12,
+        "JSON.PATH_NOT_FOUND": 13,
+        "JSON.REF_NOT_FOUND": 14,
+        "JSON.REF_UNREACHABLE": 15,
+        "JSON.WRITE_FAILED": 16
+      }
+    },
+    "KAFKA": {
+      "number": 76,
+      "codes": {
+        "KAFKA.BAD_GROUP": 1,
+        "KAFKA.BAD_OFFSET": 2,
+        "KAFKA.BAD_PARTITION": 3,
+        "KAFKA.BAD_TOPIC": 4,
+        "KAFKA.NO_CLUSTER": 5,
+        "KAFKA.NO_TOKEN": 6,
+        "KAFKA.PRODUCE_FAILED": 7,
+        "KAFKA.TOPIC_EXISTS": 8,
+        "KAFKA.WRITE_FAILED": 9
+      }
+    },
+    "KNOWLEDGE": {
+      "number": 77,
+      "codes": {
+        "KNOWLEDGE.BAD_INDEX": 1,
+        "KNOWLEDGE.BAD_INPUT": 2,
+        "KNOWLEDGE.BAD_NAME": 3,
+        "KNOWLEDGE.BAD_URL": 4,
+        "KNOWLEDGE.EMPTY": 5,
+        "KNOWLEDGE.FETCH": 6,
+        "KNOWLEDGE.NO_INDEX": 7,
+        "KNOWLEDGE.TOO_LARGE": 8,
+        "KNOWLEDGE.UNREADABLE": 9,
+        "KNOWLEDGE.UNSUPPORTED": 10
+      }
+    },
+    "LDAP": {
+      "number": 78,
+      "codes": {
+        "LDAP.FAILED": 1,
+        "LDAP.NAME_TAKEN": 2,
+        "LDAP.NOT_SET_UP": 3,
+        "LDAP.NO_ROLE": 4,
+        "LDAP.SERVICE_ACCOUNT": 5,
+        "LDAP.UNREACHABLE": 6
+      }
+    },
+    "LICENSE": {
+      "number": 79,
+      "codes": {
+        "LICENSE.BAD_INPUT": 1,
+        "LICENSE.BAD_KEY": 2,
+        "LICENSE.DB_REQUIRED": 3,
+        "LICENSE.EXPIRED_FILE": 4,
+        "LICENSE.INVALID": 5,
+        "LICENSE.KEY_FAILED": 6,
+        "LICENSE.OTHER_INSTALL": 7,
+        "LICENSE.SIGN_FAILED": 8,
+        "LICENSE.TOO_FEW_SEATS": 9
+      }
+    },
+    "LIST": {
+      "number": 80,
+      "codes": {
+        "LIST.INDEX": 1,
+        "LIST.NOTHING_TO_REMOVE": 2,
+        "LIST.NO_FIELD": 3
+      }
+    },
+    "LOCK": {
+      "number": 81,
+      "codes": {
+        "LOCK.BAD_LEASE": 1,
+        "LOCK.BAD_NAME": 2,
+        "LOCK.NO_ANSWER": 3,
+        "LOCK.RUN_NOT_RUNNING": 4,
+        "LOCK.TIMEOUT": 5
+      }
+    },
+    "LOG": {
+      "number": 82,
+      "codes": {
+        "LOG.BAD_ENCODING": 1,
+        "LOG.BAD_FIELD": 2,
+        "LOG.BAD_LEVEL": 3,
+        "LOG.BAD_TIMESTAMP_FORMAT": 4,
+        "LOG.BAD_TYPE": 5,
+        "LOG.IO_ERROR": 6,
+        "LOG.NOTHING_TO_LOG": 7,
+        "LOG.NO_FIELDS": 8,
+        "LOG.NO_VARIABLES": 9,
+        "LOG.TOO_MANY_FIELDS": 10
+      }
+    },
+    "LONGRUN": {
+      "number": 83,
+      "codes": {
+        "LONGRUN.BAD_TIME": 1,
+        "LONGRUN.CANNOT_SUSPEND": 2,
+        "LONGRUN.NOT_AVAILABLE": 3,
+        "LONGRUN.NOT_REGISTERED": 4,
+        "LONGRUN.NO_ID": 5,
+        "LONGRUN.NO_PUBLIC_URL": 6,
+        "LONGRUN.NO_TIME": 7,
+        "LONGRUN.NO_USER": 8,
+        "LONGRUN.RESUME_FAILED": 9,
+        "LONGRUN.SELF": 10,
+        "LONGRUN.SESSION_OPEN": 11,
+        "LONGRUN.TIMEOUT": 12,
+        "LONGRUN.TOO_LARGE": 13,
+        "LONGRUN.TOO_MANY": 14
+      }
+    },
+    "LOOP": {
+      "number": 84,
+      "codes": {
+        "LOOP.BAD_RANGE": 1,
+        "LOOP.LIMIT": 2,
+        "LOOP.NO_COLUMN": 3,
+        "LOOP.NO_TRIGGERS": 4
+      }
+    },
+    "M365": {
+      "number": 85,
+      "codes": {
+        "M365.AMBIGUOUS": 1,
+        "M365.ATTACHMENT_TOO_LARGE": 2,
+        "M365.BAD_CELL": 3,
+        "M365.BAD_DIRECTION": 4,
+        "M365.BAD_INPUT": 5,
+        "M365.BAD_ITEM": 6,
+        "M365.BAD_OPTION": 7,
+        "M365.BAD_RANGE": 8,
+        "M365.BAD_RESPONSE": 9,
+        "M365.BAD_SITE": 10,
+        "M365.BAD_STATUS": 11,
+        "M365.BAD_TEMPLATE": 12,
+        "M365.BAD_TIMES": 13,
+        "M365.CONFLICT": 14,
+        "M365.COPY_FAILED": 15,
+        "M365.EXISTS": 16,
+        "M365.NOTHING_TO_DO": 17,
+        "M365.NOT_FOUND": 18,
+        "M365.NO_ATTACHMENT": 19,
+        "M365.NO_CHAT": 20,
+        "M365.NO_DIGEST": 21,
+        "M365.NO_FOLDER": 22,
+        "M365.NO_LIST": 23,
+        "M365.NO_OLDER_VERSION": 24,
+        "M365.NO_RECIPIENTS": 25,
+        "M365.NO_SESSION": 26,
+        "M365.NO_SHEET": 27,
+        "M365.NO_VALUES": 28,
+        "M365.NO_WORKBOOK": 29,
+        "M365.UPLOAD_EXPIRED": 30,
+        "M365.UPLOAD_FAILED": 31,
+        "M365.USER_NOT_FOUND": 32
+      }
+    },
+    "MAIL": {
+      "number": 86,
+      "codes": {
+        "MAIL.BAD_ADDRESS": 1,
+        "MAIL.FAILED": 2,
+        "MAIL.NOT_SET_UP": 3,
+        "MAIL.NO_RECIPIENT": 4,
+        "MAIL.NO_TLS": 5,
+        "MAIL.REFUSED": 6,
+        "MAIL.TOO_MANY": 7
+      }
+    },
+    "MCP": {
+      "number": 87,
+      "codes": {
+        "MCP.BAD_ANSWER": 1,
+        "MCP.BAD_URL": 2,
+        "MCP.DENIED": 3,
+        "MCP.ERROR": 4,
+        "MCP.HTTP": 5,
+        "MCP.NO_RUNNER": 6,
+        "MCP.NO_TOOL": 7,
+        "MCP.RUN_LIMIT": 8,
+        "MCP.TOOL_ERROR": 9,
+        "MCP.UNKNOWN_TOOL": 10,
+        "MCP.UNREACHABLE": 11
+      }
+    },
+    "MINING": {
+      "number": 88,
+      "codes": {
+        "MINING.BAD_TIME": 1,
+        "MINING.EMPTY": 2,
+        "MINING.NO_COLUMN": 3,
+        "MINING.NO_LOG": 4,
+        "MINING.NO_MODEL": 5,
+        "MINING.TOO_LARGE": 6
+      }
+    },
+    "MOVE": {
+      "number": 89,
+      "codes": {
+        "MOVE.DAMAGED": 1,
+        "MOVE.EXPORT": 2,
+        "MOVE.FORMAT": 3,
+        "MOVE.PASSPHRASE": 4,
+        "MOVE.SECRET": 5,
+        "MOVE.VERSION": 6
+      }
+    },
+    "NETWORK": {
+      "number": 90,
+      "codes": {
+        "NETWORK.UNKNOWN_HOST": 1
+      }
+    },
+    "NUMBER": {
+      "number": 91,
+      "codes": {
+        "NUMBER.BAD_CURRENCY": 1,
+        "NUMBER.BAD_DECIMALS": 2,
+        "NUMBER.BAD_FORMULA": 3,
+        "NUMBER.BAD_OPERATION": 4,
+        "NUMBER.BAD_PATTERN": 5,
+        "NUMBER.BAD_RANGE": 6,
+        "NUMBER.BAD_STEP": 7,
+        "NUMBER.BAD_STYLE": 8,
+        "NUMBER.DIVIDE_BY_ZERO": 9,
+        "NUMBER.MISSING": 10,
+        "NUMBER.NEGATIVE": 11,
+        "NUMBER.NOT_A_NUMBER": 12,
+        "NUMBER.NO_VALUES": 13,
+        "NUMBER.TOO_LARGE": 14
+      }
+    },
+    "OBJECT": {
+      "number": 92,
+      "codes": {
+        "OBJECT.BAD_REPOSITORY": 1,
+        "OBJECT.NOT_IN_REPOSITORY": 2,
+        "OBJECT.REPOSITORY_NOT_FOUND": 3
+      }
+    },
+    "OCR": {
+      "number": 93,
+      "codes": {
+        "OCR.ACCESS_DENIED": 1,
+        "OCR.BAD_ENGINE": 2,
+        "OCR.BAD_INPUT": 3,
+        "OCR.BAD_LANGUAGE": 4,
+        "OCR.BAD_MODE": 5,
+        "OCR.BAD_REGION": 6,
+        "OCR.BAD_SCALE": 7,
+        "OCR.BAD_URL": 8,
+        "OCR.DOWNLOAD_FAILED": 9,
+        "OCR.FAILED": 10,
+        "OCR.LANGUAGE_FAILED": 11,
+        "OCR.LANGUAGE_MISSING": 12,
+        "OCR.LANGUAGE_UNAVAILABLE": 13,
+        "OCR.NOT_INSTALLED": 14,
+        "OCR.NO_PDF": 15,
+        "OCR.SCREEN": 16,
+        "OCR.TEXT_NOT_FOUND": 17,
+        "OCR.UNSUPPORTED_IMAGE": 18
+      }
+    },
+    "OFFICE": {
+      "number": 94,
+      "codes": {
+        "OFFICE.ENCRYPTED": 1,
+        "OFFICE.UNREADABLE": 2,
+        "OFFICE.UNSUPPORTED": 3
+      }
+    },
+    "OFFICE_ATTACH": {
+      "number": 95,
+      "codes": {
+        "OFFICE_ATTACH.NO_FILE": 1
+      }
+    },
+    "OKTA": {
+      "number": 96,
+      "codes": {
+        "OKTA.BAD_GROUP": 1,
+        "OKTA.BAD_INPUT": 2,
+        "OKTA.BAD_USER": 3,
+        "OKTA.GROUP_NOT_FOUND": 4,
+        "OKTA.NOTHING_TO_UPDATE": 5,
+        "OKTA.NO_TOKEN": 6
+      }
+    },
+    "ONECHAT": {
+      "number": 97,
+      "codes": {
+        "ONECHAT.ERROR": 1,
+        "ONECHAT.FAILED": 2,
+        "ONECHAT.NOT_AVAILABLE": 3,
+        "ONECHAT.NOT_FOUND": 4,
+        "ONECHAT.PAUSED": 5,
+        "ONECHAT.UNREACHABLE": 6
+      }
+    },
+    "OUTLOOK": {
+      "number": 98,
+      "codes": {
+        "OUTLOOK.BAD_ACCOUNT": 1,
+        "OUTLOOK.BAD_FORMAT": 2,
+        "OUTLOOK.BAD_NAME": 3,
+        "OUTLOOK.FAILED": 4,
+        "OUTLOOK.FOLDER_NOT_FOUND": 5,
+        "OUTLOOK.MAILBOX_NOT_FOUND": 6,
+        "OUTLOOK.NOT_FOUND": 7,
+        "OUTLOOK.NOT_INSTALLED": 8,
+        "OUTLOOK.NO_RECIPIENT": 9
+      }
+    },
+    "OUTSIDE": {
+      "number": 99,
+      "codes": {
+        "OUTSIDE.BAD_ADDRESS": 1,
+        "OUTSIDE.NOT_AVAILABLE": 2,
+        "OUTSIDE.NOT_FOR_FOLDER": 3,
+        "OUTSIDE.NOT_FOUND": 4,
+        "OUTSIDE.NOT_HTTPS": 5,
+        "OUTSIDE.NO_NAME": 6,
+        "OUTSIDE.NO_VAULT": 7,
+        "OUTSIDE.SWITCHED_OFF": 8
+      }
+    },
+    "PDF": {
+      "number": 100,
+      "codes": {
+        "PDF.BAD_AREA": 1,
+        "PDF.BAD_BOOKMARK_LEVEL": 2,
+        "PDF.BAD_COLOR": 3,
+        "PDF.BAD_FORMAT": 4,
+        "PDF.BAD_KEY_LENGTH": 5,
+        "PDF.BAD_MODE": 6,
+        "PDF.BAD_OPTION": 7,
+        "PDF.BAD_PAGES": 8,
+        "PDF.BAD_VALUE": 9,
+        "PDF.DECRYPT_FAILED": 10,
+        "PDF.ENCRYPT_FAILED": 11,
+        "PDF.EXISTS": 12,
+        "PDF.FORM_FAILED": 13,
+        "PDF.IMAGES_FAILED": 14,
+        "PDF.INVALID": 15,
+        "PDF.MERGE_FAILED": 16,
+        "PDF.NEED_FILES": 17,
+        "PDF.NO_BOOKMARKS": 18,
+        "PDF.NO_FIELD": 19,
+        "PDF.NO_FIELDS": 20,
+        "PDF.NO_FORM": 21,
+        "PDF.NO_PAGE": 22,
+        "PDF.NO_PAGES": 23,
+        "PDF.NO_PASSWORD": 24,
+        "PDF.PASSWORD_REQUIRED": 25,
+        "PDF.RENDER_FAILED": 26,
+        "PDF.SPLIT_FAILED": 27,
+        "PDF.TEXT_FAILED": 28,
+        "PDF.XFA_DYNAMIC": 29
+      }
+    },
+    "PGP": {
+      "number": 101,
+      "codes": {
+        "PGP.BAD_ALGORITHM": 1,
+        "PGP.BAD_CIPHER": 2,
+        "PGP.BAD_COMMENT": 3,
+        "PGP.BAD_COMPRESSION": 4,
+        "PGP.BAD_EMAIL": 5,
+        "PGP.BAD_EXPIRY": 6,
+        "PGP.BAD_KEY": 7,
+        "PGP.BAD_NAME": 8,
+        "PGP.BAD_PASSPHRASE": 9,
+        "PGP.BAD_PASSPHRASE_INPUT": 10,
+        "PGP.BAD_RECIPIENT": 11,
+        "PGP.DECRYPT_FAILED": 12,
+        "PGP.EMPTY_PASSPHRASE": 13,
+        "PGP.ENCRYPT_FAILED": 14,
+        "PGP.EXPORT_FAILED": 15,
+        "PGP.IMPORT_FAILED": 16,
+        "PGP.KEYGEN_FAILED": 17,
+        "PGP.KEYRING_FAILED": 18,
+        "PGP.NOT_INSTALLED": 19,
+        "PGP.NO_RECIPIENT": 20,
+        "PGP.NO_TARGET": 21,
+        "PGP.NO_USER_ID": 22,
+        "PGP.SIGN_FAILED": 23
+      }
+    },
+    "PKG": {
+      "number": 102,
+      "codes": {
+        "PKG.BAD_JAR": 1,
+        "PKG.BAD_KEY": 2,
+        "PKG.BAD_SIGNATURE": 3,
+        "PKG.ERROR": 4,
+        "PKG.KEY_EXISTS": 5,
+        "PKG.NOT_FOUND": 6,
+        "PKG.PUBLISHER_NOT_ALLOWED": 7,
+        "PKG.TAMPERED": 8,
+        "PKG.UNSIGNED": 9,
+        "PKG.UNTRUSTED": 10,
+        "PKG.VERSION_MISMATCH": 11
+      }
+    },
+    "POWERPOINT_DESKTOP": {
+      "number": 103,
+      "codes": {
+        "POWERPOINT_DESKTOP.BAD_MACRO": 1,
+        "POWERPOINT_DESKTOP.BAD_OPTION": 2,
+        "POWERPOINT_DESKTOP.BAD_SLIDE": 3,
+        "POWERPOINT_DESKTOP.EXISTS": 4,
+        "POWERPOINT_DESKTOP.FAILED": 5,
+        "POWERPOINT_DESKTOP.MACRO_ERROR": 6,
+        "POWERPOINT_DESKTOP.NOT_INSTALLED": 7,
+        "POWERPOINT_DESKTOP.NO_MACRO": 8,
+        "POWERPOINT_DESKTOP.TOO_MANY_ARGS": 9
+      }
+    },
+    "PPT": {
+      "number": 104,
+      "codes": {
+        "PPT.BAD_ALIGNMENT": 1,
+        "PPT.BAD_COLOR": 2,
+        "PPT.BAD_COUNT": 3,
+        "PPT.BAD_FORMAT": 4,
+        "PPT.BAD_IMAGE": 5,
+        "PPT.BAD_LAYOUT": 6,
+        "PPT.BAD_PLACEHOLDER": 7,
+        "PPT.BAD_WIDTHS": 8,
+        "PPT.EMPTY_FIND": 9,
+        "PPT.EMPTY_TABLE": 10,
+        "PPT.EXISTS": 11,
+        "PPT.NOT_FOUND": 12,
+        "PPT.NO_PICTURE": 13,
+        "PPT.NO_PLACEHOLDER": 14,
+        "PPT.NO_SLIDE": 15,
+        "PPT.OPEN_FAILED": 16,
+        "PPT.PASSWORD_NOT_SUPPORTED": 17,
+        "PPT.READ_ONLY": 18,
+        "PPT.SAVE_FAILED": 19,
+        "PPT.WRONG_EDIT_PASSWORD": 20
+      }
+    },
+    "PRINTER": {
+      "number": 105,
+      "codes": {
+        "PRINTER.BAD_NAME": 1,
+        "PRINTER.CONFIRM_REQUIRED": 2,
+        "PRINTER.FAILED": 3,
+        "PRINTER.NOT_FOUND": 4,
+        "PRINTER.NO_DEFAULT_APP": 5,
+        "PRINTER.WINDOWS_ONLY": 6
+      }
+    },
+    "PROCESS": {
+      "number": 106,
+      "codes": {
+        "PROCESS.FAILED": 1,
+        "PROCESS.NOT_FOUND": 2,
+        "PROCESS.TIMEOUT": 3
+      }
+    },
+    "QUEUE": {
+      "number": 107,
+      "codes": {
+        "QUEUE.BAD_INPUT": 1,
+        "QUEUE.BAD_NAME": 2,
+        "QUEUE.BAD_STATUS": 3,
+        "QUEUE.BAD_TAG": 4,
+        "QUEUE.BAD_TIME": 5,
+        "QUEUE.DUPLICATE_REFERENCE": 6,
+        "QUEUE.IO_ERROR": 7,
+        "QUEUE.ITEM_NOT_FOUND": 8,
+        "QUEUE.NEEDS_FORCE": 9,
+        "QUEUE.NOT_IN_PROGRESS": 10,
+        "QUEUE.NO_CENTRAL": 11,
+        "QUEUE.TIMEOUT": 12
+      }
+    },
+    "RELEASE": {
+      "number": 108,
+      "codes": {
+        "RELEASE.BAD_MANIFEST": 1,
+        "RELEASE.BAD_SIGNATURE": 2,
+        "RELEASE.EMPTY": 3,
+        "RELEASE.PAGE_FETCH": 4,
+        "RELEASE.SIGN_FAILED": 5
+      }
+    },
+    "REPO": {
+      "number": 109,
+      "codes": {
+        "REPO.IO": 1,
+        "REPO.NOT_FOUND": 2
+      }
+    },
+    "REST": {
+      "number": 110,
+      "codes": {
+        "REST.AUTH_UNSUPPORTED": 1,
+        "REST.BAD_AUTH": 2,
+        "REST.BAD_BODY": 3,
+        "REST.BAD_HEADER": 4,
+        "REST.BAD_URL": 5,
+        "REST.FILE_ERROR": 6,
+        "REST.FILE_EXISTS": 7,
+        "REST.FILE_NOT_FOUND": 8,
+        "REST.HTTP_ERROR": 9,
+        "REST.NO_SECRET": 10,
+        "REST.NO_USER": 11,
+        "REST.OAUTH_FAILED": 12,
+        "REST.OAUTH_SETTINGS": 13,
+        "REST.TIMEOUT": 14,
+        "REST.UNREACHABLE": 15
+      }
+    },
+    "RULES": {
+      "number": 111,
+      "codes": {
+        "RULES.BAD_CONDITION": 1,
+        "RULES.BAD_TABLE": 2,
+        "RULES.EMPTY": 3,
+        "RULES.MISSING_INPUT": 4,
+        "RULES.NOT_A_NUMBER": 5,
+        "RULES.NOT_UNIQUE": 6,
+        "RULES.NO_MATCH": 7,
+        "RULES.NO_TABLE": 8
+      }
+    },
+    "RUN": {
+      "number": 112,
+      "codes": {
+        "RUN.CANCELLED": 1,
+        "RUN.INPUT_INVALID": 2,
+        "RUN.INPUT_MISSING": 3,
+        "RUN.INPUT_UNKNOWN": 4,
+        "RUN.INTERNAL": 5,
+        "RUN.INTERRUPTED": 6,
+        "RUN.NEEDS_PERSON": 7,
+        "RUN.RUNTIME_MISMATCH": 8,
+        "RUN.START_NOT_FOUND": 9,
+        "RUN.TIMEOUT": 10,
+        "RUN.TOOLKIT_LOAD": 11,
+        "RUN.TOOLKIT_MISSING": 12,
+        "RUN.WRONG_KIND": 13
+      }
+    },
+    "RUN_CONTEXT": {
+      "number": 113,
+      "codes": {
+        "RUN_CONTEXT.UNKNOWN": 1
+      }
+    },
+    "SAAS": {
+      "number": 114,
+      "codes": {
+        "SAAS.ADDRESS_BLOCKED": 1,
+        "SAAS.API": 2,
+        "SAAS.BAD_NAME": 3,
+        "SAAS.BAD_SEATS": 4,
+        "SAAS.BAD_SLUG": 5,
+        "SAAS.CONFIG": 6,
+        "SAAS.DELETE_FAILED": 7,
+        "SAAS.DIRECTORY": 8,
+        "SAAS.FOLDER": 9,
+        "SAAS.MOVE_BUSY": 10,
+        "SAAS.NOT_AVAILABLE": 11,
+        "SAAS.NOT_SUSPENDED": 12,
+        "SAAS.NO_TENANT": 13,
+        "SAAS.SLUG_TAKEN": 14,
+        "SAAS.TENANT_NOT_EMPTY": 15,
+        "SAAS.TOKEN": 16,
+        "SAAS.UNKNOWN_HOST": 17
+      }
+    },
+    "SALESFORCE": {
+      "number": 115,
+      "codes": {
+        "SALESFORCE.AMBIGUOUS_EXTERNAL_ID": 1,
+        "SALESFORCE.BAD_BATCH": 2,
+        "SALESFORCE.BAD_EXTENSION": 3,
+        "SALESFORCE.BAD_FIELD": 4,
+        "SALESFORCE.BAD_GRANT": 5,
+        "SALESFORCE.BAD_ID": 6,
+        "SALESFORCE.BAD_LOGIN_SITE": 7,
+        "SALESFORCE.BAD_OBJECT": 8,
+        "SALESFORCE.BAD_ORDER": 9,
+        "SALESFORCE.BAD_PARAMETER": 10,
+        "SALESFORCE.BAD_VISIBILITY": 11,
+        "SALESFORCE.FILE_NOT_FOUND": 12,
+        "SALESFORCE.NO_CLIENT": 13,
+        "SALESFORCE.NO_EXTERNAL_ID": 14,
+        "SALESFORCE.NO_ID_COLUMN": 15,
+        "SALESFORCE.NO_LOGIN_URL": 16,
+        "SALESFORCE.NO_RECORD": 17,
+        "SALESFORCE.NO_USER": 18
+      }
+    },
+    "SAP": {
+      "number": 116,
+      "codes": {
+        "SAP.ACTION_FAILED": 1,
+        "SAP.ALREADY_LOGGED_ON": 2,
+        "SAP.BAD_BUTTON": 3,
+        "SAP.BAD_COLUMN": 4,
+        "SAP.BAD_ENCODING": 5,
+        "SAP.BAD_ID": 6,
+        "SAP.BAD_INDEX": 7,
+        "SAP.BAD_KEY": 8,
+        "SAP.BAD_LANGUAGE": 9,
+        "SAP.BAD_LOGON_PATH": 10,
+        "SAP.BAD_MENU": 11,
+        "SAP.BAD_OPTION": 12,
+        "SAP.BAD_PROPERTY": 13,
+        "SAP.BAD_ROW": 14,
+        "SAP.BAD_SYSTEM": 15,
+        "SAP.BAD_TCODE": 16,
+        "SAP.BAD_WINDOW": 17,
+        "SAP.CONNECT_FAILED": 18,
+        "SAP.FAILED": 19,
+        "SAP.LOGON_FAILED": 20,
+        "SAP.NOT_RUNNING": 21,
+        "SAP.NO_CONNECTION": 22,
+        "SAP.NO_SESSION": 23,
+        "SAP.OBJECT_NOT_FOUND": 24,
+        "SAP.START_FAILED": 25,
+        "SAP.STATUS_ERROR": 26,
+        "SAP.TEXT_NOT_FOUND": 27,
+        "SAP.TRANSACTION_FAILED": 28
+      }
+    },
+    "SAP_BAPI": {
+      "number": 117,
+      "codes": {
+        "SAP_BAPI.ABAP_EXCEPTION": 1,
+        "SAP_BAPI.BAD_PARAMETER": 2,
+        "SAP_BAPI.BAD_PROPERTY": 3,
+        "SAP_BAPI.BAD_SERVER": 4,
+        "SAP_BAPI.BAD_SIGN_IN": 5,
+        "SAP_BAPI.BAD_SNC_LEVEL": 6,
+        "SAP_BAPI.BAD_TABLE": 7,
+        "SAP_BAPI.COMMIT_FAILED": 8,
+        "SAP_BAPI.ERROR": 9,
+        "SAP_BAPI.FAILED": 10,
+        "SAP_BAPI.JCO_MISSING": 11,
+        "SAP_BAPI.JCO_NATIVE_MISSING": 12,
+        "SAP_BAPI.LOGON_FAILED": 13,
+        "SAP_BAPI.NO_FUNCTION": 14,
+        "SAP_BAPI.NO_SECRET": 15,
+        "SAP_BAPI.NO_SESSION": 16,
+        "SAP_BAPI.NO_SNC_NAME": 17,
+        "SAP_BAPI.NO_USER": 18,
+        "SAP_BAPI.PROVIDER_IN_USE": 19,
+        "SAP_BAPI.UNKNOWN_PARAMETER": 20,
+        "SAP_BAPI.UNREACHABLE": 21
+      }
+    },
+    "SCRIPT": {
+      "number": 118,
+      "codes": {
+        "SCRIPT.BAD_ARGUMENT": 1,
+        "SCRIPT.BAD_FUNCTION": 2,
+        "SCRIPT.BAD_INTERPRETER": 3,
+        "SCRIPT.BAD_LANGUAGE": 4,
+        "SCRIPT.BAD_RESULT": 5,
+        "SCRIPT.FAILED": 6,
+        "SCRIPT.INTERPRETER_NOT_FOUND": 7,
+        "SCRIPT.NO_SCRIPT": 8,
+        "SCRIPT.NO_SESSION": 9,
+        "SCRIPT.NO_SOURCE": 10,
+        "SCRIPT.SESSION_ENDED": 11,
+        "SCRIPT.TIMEOUT": 12,
+        "SCRIPT.VBSCRIPT_ERROR": 13
+      }
+    },
+    "SERVICE": {
+      "number": 119,
+      "codes": {
+        "SERVICE.UNAVAILABLE": 1
+      }
+    },
+    "SERVICENOW": {
+      "number": 120,
+      "codes": {
+        "SERVICENOW.BAD_API_VERSION": 1,
+        "SERVICENOW.BAD_CONTENT_TYPE": 2,
+        "SERVICENOW.BAD_FIELD": 3,
+        "SERVICENOW.BAD_FILTER": 4,
+        "SERVICENOW.BAD_GRANT": 5,
+        "SERVICENOW.BAD_OPTION": 6,
+        "SERVICENOW.BAD_SYS_ID": 7,
+        "SERVICENOW.BAD_TABLE": 8,
+        "SERVICENOW.BAD_TIME": 9,
+        "SERVICENOW.FILE_EXISTS": 10,
+        "SERVICENOW.NO_ATTACHMENT_FILTER": 11,
+        "SERVICENOW.NO_CLIENT": 12,
+        "SERVICENOW.NO_USER": 13
+      }
+    },
+    "SERVICES": {
+      "number": 121,
+      "codes": {
+        "SERVICES.ACCESS_DENIED": 1,
+        "SERVICES.BAD_COMPUTER": 2,
+        "SERVICES.BAD_INPUT": 3,
+        "SERVICES.BAD_NAME": 4,
+        "SERVICES.CANNOT_PAUSE": 5,
+        "SERVICES.DISABLED": 6,
+        "SERVICES.FAILED": 7,
+        "SERVICES.LOGON_FAILED": 8,
+        "SERVICES.NOT_FOUND": 9,
+        "SERVICES.NOT_RESPONDING": 10,
+        "SERVICES.NOT_RUNNING": 11,
+        "SERVICES.NO_SECRET": 12,
+        "SERVICES.TIMEOUT": 13,
+        "SERVICES.UNREACHABLE": 14
+      }
+    },
+    "SESSION": {
+      "number": 122,
+      "codes": {
+        "SESSION.NOT_FOUND": 1,
+        "SESSION.NO_NAME": 2,
+        "SESSION.WRONG_TYPE": 3
+      }
+    },
+    "SETUP": {
+      "number": 123,
+      "codes": {
+        "SETUP.NO_RUNNER": 1
+      }
+    },
+    "SLACK": {
+      "number": 124,
+      "codes": {
+        "SLACK.BAD_BLOCKS": 1,
+        "SLACK.BAD_CHANNEL": 2,
+        "SLACK.BAD_INPUT": 3,
+        "SLACK.BAD_RESPONSE": 4,
+        "SLACK.BAD_TIME": 5,
+        "SLACK.BAD_USER": 6,
+        "SLACK.CHANNEL_NOT_FOUND": 7,
+        "SLACK.NO_FILES": 8,
+        "SLACK.WORKSPACE_NOT_FOUND": 9
+      }
+    },
+    "SNMP": {
+      "number": 125,
+      "codes": {
+        "SNMP.BAD_ENGINE_ID": 1,
+        "SNMP.BAD_OID": 2,
+        "SNMP.BAD_OPTION": 3,
+        "SNMP.BAD_RESPONSE": 4,
+        "SNMP.BAD_SECURITY": 5,
+        "SNMP.BAD_TRAP_TYPE": 6,
+        "SNMP.BAD_TYPE": 7,
+        "SNMP.BAD_VALUE": 8,
+        "SNMP.BAD_VERSION": 9,
+        "SNMP.DECRYPTION": 10,
+        "SNMP.ERROR": 11,
+        "SNMP.NOT_IN_TIME_WINDOW": 12,
+        "SNMP.REPORT": 13,
+        "SNMP.TIMEOUT": 14,
+        "SNMP.UNKNOWN_HOST": 15,
+        "SNMP.UNKNOWN_USER": 16,
+        "SNMP.UNREACHABLE": 17,
+        "SNMP.UNSUPPORTED_SECURITY": 18,
+        "SNMP.WRONG_DIGEST": 19
+      }
+    },
+    "SNOWFLAKE": {
+      "number": 126,
+      "codes": {
+        "SNOWFLAKE.BAD_COMPRESSION": 1,
+        "SNOWFLAKE.BAD_FILE_NAME": 2,
+        "SNOWFLAKE.BAD_FORMAT": 3,
+        "SNOWFLAKE.BAD_HANDLE": 4,
+        "SNOWFLAKE.BAD_NAME": 5,
+        "SNOWFLAKE.BAD_ON_ERROR": 6,
+        "SNOWFLAKE.BAD_PARAMETERS": 7,
+        "SNOWFLAKE.BAD_STAGE": 8,
+        "SNOWFLAKE.FILE_EXISTS": 9,
+        "SNOWFLAKE.NOTHING_TO_UPDATE": 10,
+        "SNOWFLAKE.NO_COLUMNS": 11,
+        "SNOWFLAKE.NO_FILE": 12,
+        "SNOWFLAKE.NO_KEYS": 13,
+        "SNOWFLAKE.NO_SQL": 14,
+        "SNOWFLAKE.PARQUET_VALUE": 15,
+        "SNOWFLAKE.STATEMENT_FAILED": 16,
+        "SNOWFLAKE.STILL_RUNNING": 17,
+        "SNOWFLAKE.UPLOAD_FAILED": 18,
+        "SNOWFLAKE.WRITE_FAILED": 19
+      }
+    },
+    "SOAP": {
+      "number": 127,
+      "codes": {
+        "SOAP.BAD_AUTH": 1,
+        "SOAP.BAD_BODY": 2,
+        "SOAP.BAD_OUTPUT": 3,
+        "SOAP.BAD_PREFIX": 4,
+        "SOAP.BAD_RESPONSE": 5,
+        "SOAP.BAD_URL": 6,
+        "SOAP.BAD_WSDL": 7,
+        "SOAP.BAD_XPATH": 8,
+        "SOAP.FAULT": 9,
+        "SOAP.FILE_ERROR": 10,
+        "SOAP.HTTP_ERROR": 11,
+        "SOAP.UNKNOWN_OPERATION": 12,
+        "SOAP.UNKNOWN_PARAMETER": 13,
+        "SOAP.UNKNOWN_PORT": 14,
+        "SOAP.UNKNOWN_SERVICE": 15,
+        "SOAP.UNREACHABLE": 16
+      }
+    },
+    "SOUND": {
+      "number": 128,
+      "codes": {
+        "SOUND.BAD_VOLUME": 1,
+        "SOUND.CANNOT_PLAY": 2,
+        "SOUND.NO_DEVICE": 3,
+        "SOUND.NO_PLAYER": 4,
+        "SOUND.UNSUPPORTED": 5
+      }
+    },
+    "SSO": {
+      "number": 129,
+      "codes": {
+        "SSO.BAD_STATE": 1,
+        "SSO.BAD_TOKEN": 2,
+        "SSO.CONFIG": 3,
+        "SSO.DENIED": 4,
+        "SSO.DISABLED": 5,
+        "SSO.INVALID": 6,
+        "SSO.NO_ACCOUNT": 7,
+        "SSO.PROVIDER": 8,
+        "SSO.TOKEN": 9
+      }
+    },
+    "STATE": {
+      "number": 130,
+      "codes": {
+        "STATE.LIMIT": 1,
+        "STATE.NOT_FOUND": 2,
+        "STATE.NO_TRANSITION": 3
+      }
+    },
+    "STEP": {
+      "number": 131,
+      "codes": {
+        "STEP.TIMEOUT": 1
+      }
+    },
+    "STRING": {
+      "number": 132,
+      "codes": {
+        "STRING.BAD_CHARACTER": 1,
+        "STRING.BAD_COUNT": 2,
+        "STRING.BAD_DECIMALS": 3,
+        "STRING.BAD_FORMAT": 4,
+        "STRING.BAD_GROUP": 5,
+        "STRING.BAD_LENGTH": 6,
+        "STRING.BAD_MODE": 7,
+        "STRING.BAD_OCCURRENCE": 8,
+        "STRING.BAD_OPTION": 9,
+        "STRING.BAD_PATTERN": 10,
+        "STRING.BAD_POSITION": 11,
+        "STRING.BAD_REGEX": 12,
+        "STRING.BAD_SEPARATORS": 13,
+        "STRING.CANNOT_DECODE": 14,
+        "STRING.EMPTY_FIND": 15,
+        "STRING.MISSING_VALUE": 16,
+        "STRING.NOT_A_NUMBER": 17,
+        "STRING.NO_CHARACTER_SET": 18,
+        "STRING.NO_VALUES": 19,
+        "STRING.NO_VARIABLES": 20,
+        "STRING.TOO_LONG": 21
+      }
+    },
+    "STUDIO": {
+      "number": 133,
+      "codes": {
+        "STUDIO.ALREADY_COPIED": 1,
+        "STUDIO.BAD_CLIPBOARD": 2,
+        "STUDIO.BAD_INPUT": 3,
+        "STUDIO.BAD_NAME": 4,
+        "STUDIO.BAD_REQUEST": 5,
+        "STUDIO.BAD_URL": 6,
+        "STUDIO.CLONE_READ_ONLY": 7,
+        "STUDIO.CR_BAD_RESPONSE": 8,
+        "STUDIO.CR_FILE": 9,
+        "STUDIO.CR_MFA_CODE": 10,
+        "STUDIO.CR_NOT_CONNECTED": 11,
+        "STUDIO.CR_PASSWORD_CHANGE": 12,
+        "STUDIO.CR_UNREACHABLE": 13,
+        "STUDIO.EXISTS": 14,
+        "STUDIO.INTERNAL": 15,
+        "STUDIO.INTERRUPTED": 16,
+        "STUDIO.IO": 17,
+        "STUDIO.KEY": 18,
+        "STUDIO.NAME_TAKEN": 19,
+        "STUDIO.NOT_A_BOT": 20,
+        "STUDIO.NOT_A_FOLDER": 21,
+        "STUDIO.NOT_FOUND": 22,
+        "STUDIO.NOT_LINKED": 23,
+        "STUDIO.NO_ACCESS": 24,
+        "STUDIO.NO_BROWSER_MODULE": 25,
+        "STUDIO.NO_DESKTOP_MODULE": 26,
+        "STUDIO.NO_NATIVE_DIALOG": 27,
+        "STUDIO.PORT_IN_USE": 28,
+        "STUDIO.SNIPPET_EXISTS": 29,
+        "STUDIO.TOO_LARGE": 30,
+        "STUDIO.TOO_MANY_RUNS": 31,
+        "STUDIO.UNKNOWN": 32,
+        "STUDIO.UNSUPPORTED": 33
+      }
+    },
+    "SUBFLOW": {
+      "number": 134,
+      "codes": {
+        "SUBFLOW.DEPTH": 1,
+        "SUBFLOW.NOT_FOUND": 2
+      }
+    },
+    "SWITCH": {
+      "number": 135,
+      "codes": {
+        "SWITCH.BAD_MATCH": 1,
+        "SWITCH.BAD_REGEX": 2
+      }
+    },
+    "SYSTEM": {
+      "number": 136,
+      "codes": {
+        "SYSTEM.BAD_DRIVE": 1,
+        "SYSTEM.BAD_SCOPE": 2,
+        "SYSTEM.BAD_VARIABLE_NAME": 3,
+        "SYSTEM.CONFIRM_REQUIRED": 4,
+        "SYSTEM.FAILED": 5,
+        "SYSTEM.NO_DESKTOP": 6,
+        "SYSTEM.NO_DISPLAY": 7,
+        "SYSTEM.NO_TITLE": 8,
+        "SYSTEM.POWER_FAILED": 9,
+        "SYSTEM.RESOLUTION_FAILED": 10,
+        "SYSTEM.RESOLUTION_UNSUPPORTED": 11,
+        "SYSTEM.SECRET_VARIABLE": 12,
+        "SYSTEM.SET_VARIABLE_FAILED": 13,
+        "SYSTEM.WINDOWS_ONLY": 14
+      }
+    },
+    "TABLE": {
+      "number": 137,
+      "codes": {
+        "TABLE.BAD_COLUMN": 1,
+        "TABLE.BAD_COLUMN_NAME": 2,
+        "TABLE.BAD_CONDITION": 3,
+        "TABLE.BAD_DELIMITER": 4,
+        "TABLE.BAD_FORMAT": 5,
+        "TABLE.BAD_JOIN_TYPE": 6,
+        "TABLE.BAD_OPERATOR": 7,
+        "TABLE.BAD_POSITION": 8,
+        "TABLE.BAD_REGEX": 9,
+        "TABLE.BAD_ROW": 10,
+        "TABLE.BAD_ROWS": 11,
+        "TABLE.BAD_SUMMARY": 12,
+        "TABLE.BAD_TYPE": 13,
+        "TABLE.COLUMNS_DIFFER": 14,
+        "TABLE.COLUMN_EXISTS": 15,
+        "TABLE.CONVERT_FAILED": 16,
+        "TABLE.EMPTY_FIND": 17,
+        "TABLE.NOTHING_TO_DELETE": 18,
+        "TABLE.NOT_A_TABLE": 19,
+        "TABLE.NO_COLUMN": 20,
+        "TABLE.NO_COLUMNS": 21,
+        "TABLE.NO_FOLDER": 22,
+        "TABLE.NO_KEYS": 23,
+        "TABLE.NO_LIST": 24,
+        "TABLE.NO_ROW": 25,
+        "TABLE.NO_TABLES": 26,
+        "TABLE.TOO_MANY_VALUES": 27
+      }
+    },
+    "TEMPLATES": {
+      "number": 138,
+      "codes": {
+        "TEMPLATES.BAD_FEED": 1,
+        "TEMPLATES.BAD_SIGNATURE": 2,
+        "TEMPLATES.BAD_TEMPLATE": 3,
+        "TEMPLATES.BAD_URL": 4,
+        "TEMPLATES.EMPTY": 5,
+        "TEMPLATES.NO_REGION": 6,
+        "TEMPLATES.SAVE": 7,
+        "TEMPLATES.SIGN_FAILED": 8,
+        "TEMPLATES.UNAVAILABLE": 9
+      }
+    },
+    "TERMINAL": {
+      "number": 139,
+      "codes": {
+        "TERMINAL.AUTH_FAILED": 1,
+        "TERMINAL.BAD_CHARACTER": 2,
+        "TERMINAL.BAD_CODE_PAGE": 3,
+        "TERMINAL.BAD_CONDITION": 4,
+        "TERMINAL.BAD_DELAY": 5,
+        "TERMINAL.BAD_DEVICE_ATTRIBUTES": 6,
+        "TERMINAL.BAD_EMULATION": 7,
+        "TERMINAL.BAD_ENCODING": 8,
+        "TERMINAL.BAD_HOST": 9,
+        "TERMINAL.BAD_KEY": 10,
+        "TERMINAL.BAD_KEY_FILE": 11,
+        "TERMINAL.BAD_LU": 12,
+        "TERMINAL.BAD_MODEL": 13,
+        "TERMINAL.BAD_PATTERN": 14,
+        "TERMINAL.BAD_PORT": 15,
+        "TERMINAL.BAD_POSITION": 16,
+        "TERMINAL.BAD_REPEAT": 17,
+        "TERMINAL.BAD_SCREEN_SIZE": 18,
+        "TERMINAL.BAD_TIMEOUT": 19,
+        "TERMINAL.COMMAND_FAILED": 20,
+        "TERMINAL.CONNECT_FAILED": 21,
+        "TERMINAL.ENDED": 22,
+        "TERMINAL.FIELD_NOT_FOUND": 23,
+        "TERMINAL.HOST_KEY_MISMATCH": 24,
+        "TERMINAL.INTERRUPTED": 25,
+        "TERMINAL.IO_ERROR": 26,
+        "TERMINAL.KEYBOARD_LOCKED": 27,
+        "TERMINAL.KEY_FILE_NOT_FOUND": 28,
+        "TERMINAL.KEY_NOT_ON_5250": 29,
+        "TERMINAL.KEY_NOT_ON_VT": 30,
+        "TERMINAL.NOT_INSTALLED": 31,
+        "TERMINAL.NOT_ON_3270": 32,
+        "TERMINAL.NOT_ON_VT": 33,
+        "TERMINAL.NO_CURSOR": 34,
+        "TERMINAL.NO_FIELDS": 35,
+        "TERMINAL.NO_POSITION": 36,
+        "TERMINAL.NO_PROMPT": 37,
+        "TERMINAL.NO_SIGN_IN": 38,
+        "TERMINAL.NO_USER": 39,
+        "TERMINAL.PROTECTED_FIELD": 40,
+        "TERMINAL.TEXT_NOT_FOUND": 41,
+        "TERMINAL.TLS_FAILED": 42,
+        "TERMINAL.TOO_LONG": 43,
+        "TERMINAL.UNSUPPORTED_TYPE": 44,
+        "TERMINAL.WAIT_TIMEOUT": 45
+      }
+    },
+    "TRANSFER": {
+      "number": 140,
+      "codes": {
+        "TRANSFER.ACCESS_DENIED": 1,
+        "TRANSFER.AUTH_FAILED": 2,
+        "TRANSFER.BAD_COMMAND": 3,
+        "TRANSFER.BAD_FILTER": 4,
+        "TRANSFER.BAD_MODE": 5,
+        "TRANSFER.BAD_OPTION": 6,
+        "TRANSFER.CANCELLED": 7,
+        "TRANSFER.EXISTS": 8,
+        "TRANSFER.FAILED": 9,
+        "TRANSFER.HOST_KEY_MISMATCH": 10,
+        "TRANSFER.NOT_EMPTY": 11,
+        "TRANSFER.NOT_FOUND": 12,
+        "TRANSFER.NOT_SUPPORTED": 13,
+        "TRANSFER.NO_PATTERN": 14,
+        "TRANSFER.PROTECTED": 15,
+        "TRANSFER.TOO_DEEP": 16,
+        "TRANSFER.UNREACHABLE": 17,
+        "TRANSFER.UNSAFE_NAME": 18
+      }
+    },
+    "TRIGGER": {
+      "number": 141,
+      "codes": {
+        "TRIGGER.BAD_BOT": 1,
+        "TRIGGER.BAD_CLICK": 2,
+        "TRIGGER.BAD_EVENT": 3,
+        "TRIGGER.BAD_FOLDER": 4,
+        "TRIGGER.BAD_ID": 5,
+        "TRIGGER.BAD_INPUT": 6,
+        "TRIGGER.BAD_INTERVAL": 7,
+        "TRIGGER.BAD_KEY": 8,
+        "TRIGGER.BAD_LIMIT": 9,
+        "TRIGGER.BAD_PATTERN": 10,
+        "TRIGGER.BAD_SCHEDULE": 11,
+        "TRIGGER.BAD_TYPE": 12,
+        "TRIGGER.DISABLED": 13,
+        "TRIGGER.FAILED": 14,
+        "TRIGGER.FORBIDDEN": 15,
+        "TRIGGER.HOOK_FAILED": 16,
+        "TRIGGER.INVALID": 17,
+        "TRIGGER.IO_ERROR": 18,
+        "TRIGGER.NOT_FOUND": 19,
+        "TRIGGER.NO_FOLDER": 20,
+        "TRIGGER.NO_LIST": 21,
+        "TRIGGER.NO_PROCESS": 22,
+        "TRIGGER.NO_SERVICE": 23,
+        "TRIGGER.NO_SOURCE": 24,
+        "TRIGGER.NO_WINDOW": 25,
+        "TRIGGER.WEAK_SECRET": 26,
+        "TRIGGER.WINDOWS_ONLY": 27
+      }
+    },
+    "UI": {
+      "number": 142,
+      "codes": {
+        "UI.ELEMENT_NOT_FOUND": 1,
+        "UI.NO_LOCATOR": 2
+      }
+    },
+    "VAR": {
+      "number": 143,
+      "codes": {
+        "VAR.EMPTY": 1,
+        "VAR.INVALID": 2,
+        "VAR.READ_ONLY": 3,
+        "VAR.SECURE_LEAK": 4,
+        "VAR.SECURE_REQUIRED": 5,
+        "VAR.TOO_LARGE": 6,
+        "VAR.TYPE_MISMATCH": 7,
+        "VAR.UNDECLARED": 8
+      }
+    },
+    "VAULT": {
+      "number": 144,
+      "codes": {
+        "VAULT.BAD_DATE": 1,
+        "VAULT.BAD_REF": 2,
+        "VAULT.DENIED": 3,
+        "VAULT.EMPTY": 4,
+        "VAULT.EXTERNAL": 5,
+        "VAULT.EXTERNAL_DENIED": 6,
+        "VAULT.EXTERNAL_UNREACHABLE": 7,
+        "VAULT.LOCAL_READ_ONLY": 8,
+        "VAULT.NOT_FOUND": 9,
+        "VAULT.NO_SECRET": 10,
+        "VAULT.PASSWORD_ONLY": 11,
+        "VAULT.REFERENCE_NOT_ALLOWED": 12,
+        "VAULT.TIMEOUT": 13,
+        "VAULT.UNAVAILABLE": 14,
+        "VAULT.WRITE_OFF": 15
+      }
+    },
+    "VISION": {
+      "number": 145,
+      "codes": {
+        "VISION.BAD_ANSWER": 1,
+        "VISION.NOT_FOUND": 2,
+        "VISION.NO_DESCRIPTION": 3,
+        "VISION.SCREEN": 4
+      }
+    },
+    "WAIT": {
+      "number": 146,
+      "codes": {
+        "WAIT.TIMEOUT": 1
+      }
+    },
+    "WEBAGENT": {
+      "number": 147,
+      "codes": {
+        "WEBAGENT.BAD_OPTION": 1,
+        "WEBAGENT.BAD_PROXY": 2,
+        "WEBAGENT.BAD_SECRET": 3,
+        "WEBAGENT.BAD_STEP": 4,
+        "WEBAGENT.BAD_URL": 5,
+        "WEBAGENT.BROWSER_NOT_FOUND": 6,
+        "WEBAGENT.NOT_ALLOWED": 7,
+        "WEBAGENT.NOT_SUPPORTED": 8,
+        "WEBAGENT.NO_CONTROL": 9,
+        "WEBAGENT.NO_GOAL": 10,
+        "WEBAGENT.NO_SECRET": 11,
+        "WEBAGENT.OPEN_FAILED": 12,
+        "WEBAGENT.WRITE_FAILED": 13
+      }
+    },
+    "WF": {
+      "number": 148,
+      "codes": {
+        "WF.BAD_STAGE": 1,
+        "WF.BAD_WAIT": 2,
+        "WF.EMPTY": 3,
+        "WF.NO_ASSIGNEE": 4,
+        "WF.STARTER_DISABLED": 5
+      }
+    },
+    "WINDOW": {
+      "number": 149,
+      "codes": {
+        "WINDOW.BAD_KEY": 1,
+        "WINDOW.BAD_OPTION": 2,
+        "WINDOW.BAD_PATTERN": 3,
+        "WINDOW.BAD_SIZE": 4,
+        "WINDOW.BAD_TITLE": 5,
+        "WINDOW.CAPTURE_FAILED": 6,
+        "WINDOW.NOT_ACTIVATED": 7,
+        "WINDOW.NOT_FOUND": 8,
+        "WINDOW.NOT_HIDDEN": 9,
+        "WINDOW.NOT_RESPONDING": 10,
+        "WINDOW.NOT_SUPPORTED": 11,
+        "WINDOW.NO_CONTROL": 12,
+        "WINDOW.NO_TARGET": 13,
+        "WINDOW.PATTERN_TOO_BROAD": 14,
+        "WINDOW.PICK_TIMEOUT": 15,
+        "WINDOW.SET_TITLE_FAILED": 16,
+        "WINDOW.STILL_OPEN": 17
+      }
+    },
+    "WORD": {
+      "number": 150,
+      "codes": {
+        "WORD.BAD_ALIGNMENT": 1,
+        "WORD.BAD_COLOR": 2,
+        "WORD.BAD_FORMAT": 3,
+        "WORD.BAD_IMAGE": 4,
+        "WORD.BAD_OPTION": 5,
+        "WORD.BAD_POSITION": 6,
+        "WORD.BAD_RANGE": 7,
+        "WORD.BAD_STYLE": 8,
+        "WORD.EMPTY_FIND": 9,
+        "WORD.EMPTY_TABLE": 10,
+        "WORD.EXISTS": 11,
+        "WORD.INSERT_FAILED": 12,
+        "WORD.NOT_FOUND": 13,
+        "WORD.NO_ANCHOR": 14,
+        "WORD.NO_BOOKMARK": 15,
+        "WORD.NO_LAYOUT": 16,
+        "WORD.NO_PAGE": 17,
+        "WORD.NO_PICTURE": 18,
+        "WORD.NO_TABLE": 19,
+        "WORD.OPEN_FAILED": 20,
+        "WORD.PASSWORD_NOT_SUPPORTED": 21,
+        "WORD.READ_ONLY": 22,
+        "WORD.SAVE_FAILED": 23,
+        "WORD.TEXT_NOT_FOUND": 24,
+        "WORD.WRONG_EDIT_PASSWORD": 25
+      }
+    },
+    "WORD_OPEN": {
+      "number": 151,
+      "codes": {
+        "WORD_OPEN.NO_TEXT": 1,
+        "WORD_OPEN.TOO_LONG": 2
+      }
+    },
+    "WORKDAY": {
+      "number": 152,
+      "codes": {
+        "WORKDAY.BAD_FORMAT": 1,
+        "WORKDAY.BAD_ID": 2,
+        "WORKDAY.BAD_ID_TYPE": 3,
+        "WORKDAY.BAD_PATH": 4,
+        "WORKDAY.BAD_RESPONSE": 5,
+        "WORKDAY.BAD_TENANT": 6,
+        "WORKDAY.BAD_VERSION": 7,
+        "WORKDAY.NOT_FOUND": 8,
+        "WORKDAY.NO_CLIENT": 9,
+        "WORKDAY.NO_FILE_FIELD": 10,
+        "WORKDAY.NO_TOKEN": 11,
+        "WORKDAY.SOAP_FAULT": 12
+      }
+    },
+    "WORKSPACE": {
+      "number": 153,
+      "codes": {
+        "WORKSPACE.BAD_CONTENT": 1,
+        "WORKSPACE.BAD_JSON": 2,
+        "WORKSPACE.BAD_NAME": 3,
+        "WORKSPACE.BAD_TYPE": 4,
+        "WORKSPACE.EXISTS": 5,
+        "WORKSPACE.HIDDEN": 6,
+        "WORKSPACE.INTO_ITSELF": 7,
+        "WORKSPACE.LINK": 8,
+        "WORKSPACE.NOT_EDITABLE": 9,
+        "WORKSPACE.NOT_FOUND": 10,
+        "WORKSPACE.OUTSIDE": 11,
+        "WORKSPACE.ROOT": 12,
+        "WORKSPACE.TOO_LARGE": 13
+      }
+    },
+    "XML": {
+      "number": 154,
+      "codes": {
+        "XML.BAD_DTD": 1,
+        "XML.BAD_NAME": 2,
+        "XML.BAD_NAMESPACE": 3,
+        "XML.BAD_OPTION": 4,
+        "XML.BAD_POSITION": 5,
+        "XML.BAD_RESULT_TYPE": 6,
+        "XML.BAD_SCHEMA": 7,
+        "XML.BAD_XPATH": 8,
+        "XML.EXTERNAL_ENTITY_NOT_ALLOWED": 9,
+        "XML.INVALID": 10,
+        "XML.NOT_A_NUMBER": 11,
+        "XML.NO_DTD": 12,
+        "XML.NO_REFERENCE": 13,
+        "XML.NO_SOURCE": 14,
+        "XML.NO_VALUE": 15,
+        "XML.TOO_MANY_ENTITIES": 16,
+        "XML.UNKNOWN_PREFIX": 17,
+        "XML.WRITE_FAILED": 18
+      }
+    },
+    "ZENDESK": {
+      "number": 155,
+      "codes": {
+        "ZENDESK.AMBIGUOUS_USER": 1,
+        "ZENDESK.BAD_ID": 2,
+        "ZENDESK.BAD_INPUT": 3,
+        "ZENDESK.BAD_URL": 4,
+        "ZENDESK.FIELD_NOT_FOUND": 5,
+        "ZENDESK.GROUP_NOT_FOUND": 6,
+        "ZENDESK.NOTHING_TO_UPDATE": 7,
+        "ZENDESK.NOT_FOUND": 8,
+        "ZENDESK.NO_EMAIL": 9,
+        "ZENDESK.USER_NOT_FOUND": 10
+      }
+    },
+    "ZIP": {
+      "number": 156,
+      "codes": {
+        "ZIP.BAD_COMPRESSION": 1,
+        "ZIP.BAD_OPTION": 2,
+        "ZIP.BAD_PASSWORD": 3,
+        "ZIP.CORRUPT": 4,
+        "ZIP.PASSWORD_REQUIRED": 5,
+        "ZIP.TOO_LARGE": 6,
+        "ZIP.UNSAFE_ENTRY": 7,
+        "ZIP.UNSUPPORTED": 8,
+        "ZIP.WRONG_PASSWORD": 9
+      }
+    }
+  }
+}

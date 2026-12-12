@@ -1,0 +1,33 @@
+{
+  "note": "The headings the Commands and Error codes lists group their toolkits and error areas under. Each name is a toolkit id without 'ooa.' or an error area, in lower case. A toolkit or area not named here is listed under Other.",
+  "groups": [
+    { "label": "Flow and data", "names": [
+      "core", "action", "boolean", "string", "number", "list", "dictionary", "dict", "datatable", "table", "datetime", "json", "xml", "csv",
+      "data", "convert", "currency", "expr", "var", "loop", "goto", "switch", "delay", "wait", "flow", "step", "subflow", "child",
+      "interrupt", "interrupts", "triggerloop", "fuzzy", "encoding", "globals", "global_values", "state", "object", "rules", "log",
+      "debug", "run_context", "longrun", "longrunning", "crypto", "pgp", "command", "code", "coded", "script", "dll", "dotnet", "outside"
+    ] },
+    { "label": "Office files, email and documents", "names": [
+      "excel", "excel_desktop", "excel_open", "word", "word_open", "powerpoint", "powerpoint_desktop", "ppt", "office", "office_attach",
+      "outlook", "outlook_desktop", "email", "mail", "exchange", "pdf", "documents", "docs", "ocr", "idp", "forms", "image", "printer"
+    ] },
+    { "label": "Web, desktop and files", "names": [
+      "browser", "web_agent", "webagent", "desktop", "desktop_ui", "window", "ui", "application", "app", "java", "java_apps", "terminal",
+      "sap", "sap_bapi", "vision", "ai_screen", "process", "system", "network", "file", "folder", "zip", "file_transfer", "transfer",
+      "move", "clipboard", "sound", "snmp"
+    ] },
+    { "label": "Cloud and business apps", "names": [
+      "microsoft365", "m365", "google", "salesforce", "servicenow", "jira", "asana", "zendesk", "slack", "github", "azure_devops", "docusign",
+      "box", "workday", "okta", "active_directory", "ad", "ldap", "kafka", "databricks", "snowflake", "database", "db", "aws_ec2", "ec2",
+      "azure_vm", "rest", "soap", "http", "saas", "connector", "connection", "comms", "calendar"
+    ] },
+    { "label": "AI and agents", "names": [
+      "ai", "genai", "google_ai", "aws_ai", "azure_ai", "ai_agent", "ai_skills", "knowledge", "assistant", "onechat", "mining", "mcp", "a2a"
+    ] },
+    { "label": "Runs, platform and security", "names": [
+      "agent", "alert", "run", "queue", "lock", "locks", "jobs", "trigger", "events", "session", "setup", "studio", "templates", "release",
+      "repo", "pkg", "license", "sso", "workspace", "wf", "cli", "cr", "insights", "workload", "services", "service", "vault",
+      "credential_manager", "credman"
+    ] }
+  ]
+}

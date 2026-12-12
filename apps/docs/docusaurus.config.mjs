@@ -3,8 +3,10 @@
 // (nginx sends / and /latest/... to the newest version).
 // Look: the portals' brand ("look A", packages/brand), light theme only. scripts/sync-brand.mjs copies the logo, icons
 // and fonts to static/brand/ and the colour tokens to src/brand-tokens.css; src/custom.css maps them onto Docusaurus.
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { themes } from 'prism-react-renderer';
+import { ICON, LANGUAGES, MAIN_SITE, SITES } from '../../packages/portal-frame/frame.mjs';
+import { frameText } from '../../packages/portal-frame/text.mjs';
 
 const keys = JSON.parse(readFileSync(new URL('./help-keys.json', import.meta.url), 'utf8'));
 const VERSION = keys.version;
@@ -20,10 +22,31 @@ function entry(label, items, extra = []) {
   return { label, to: toUrl(ids[0]), match: [...new Set([...ids.map((id) => id.split('/')[0]), ...extra])].filter((m) => m !== 'index') };
 }
 const part = (sidebar, label) => SIDEBARS[sidebar].filter((i) => i.label === label);
+// `icon` names an icon of the frame (ICON in packages/portal-frame/frame.mjs), so the folded rail still shows each entry
 const FRAME_TREE = [
-  { group: 'Guides', items: [entry('User guide', part('guides', 'User guide')), entry('Install and operate', part('guides', 'Install and operate')), entry('Command line', part('guides', 'Command line (ooa)'))] },
-  { group: 'Reference', items: [entry('Product pages', SIDEBARS.product), entry('Commands', SIDEBARS.commands, ['commands']), entry('Error codes', SIDEBARS.errors, ['errors'])] },
+  { group: 'Guides', items: [
+    { ...entry('User guide', part('guides', 'User guide')), icon: 'book' },
+    { ...entry('Install and operate', part('guides', 'Install and operate')), icon: 'server' },
+    { ...entry('Command line', part('guides', 'Command line (ooa)')), icon: 'terminal' }] },
+  { group: 'Reference', items: [
+    { ...entry('Product pages', SIDEBARS.product), icon: 'grid' },
+    { ...entry('Commands', SIDEBARS.commands, ['commands']), icon: 'code' },
+    { ...entry('Error codes', SIDEBARS.errors, ['errors']), icon: 'alert' }] },
 ];
+
+// Languages (Docusaurus i18n): English, plus every folder under i18n/ (i18n/<locale>/… holds that language's
+// translations; see i18n/README.md). The frame's words come from packages/portal-frame/text/<locale>.json.
+const I18N_DIR = new URL('./i18n/', import.meta.url);
+const LOCALES = ['en', ...(existsSync(I18N_DIR)
+  ? readdirSync(I18N_DIR, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== 'en').map((d) => d.name).sort() : [])];
+const languageOf = (code) => LANGUAGES.find((l) => l.code === code) ?? { code, label: code, dir: 'ltr' };
+// the frame for the rail and the strip (src/theme/Navbar): icons, More sites and the words, from packages/portal-frame
+const FRAME = {
+  icons: ICON,
+  sites: SITES.map((s) => ({ key: s.key, labelKey: s.labelKey, href: s.href })),
+  mainSite: { href: MAIN_SITE.href },
+};
+const FRAME_WORDS = Object.fromEntries(LOCALES.map((l) => [l, frameText(l)]));
 
 // code blocks: navy (brand --navy-deep) with token colours that keep 4.5:1 on it
 const LIFT = { 'rgb(0, 0, 128)': '#9fb3e0', 'rgb(100, 102, 149)': '#b5cea8', '#808080': '#aab4cc', 'rgb(209, 105, 105)': '#ec9a9a' };
@@ -40,13 +63,20 @@ export default {
   baseUrl: '/',
   trailingSlash: false,
   favicon: 'brand/favicon.svg',
-  customFields: { version: VERSION, frameTree: FRAME_TREE },
+  customFields: { version: VERSION, frameTree: FRAME_TREE, frame: FRAME, frameWords: FRAME_WORDS },
   clientModules: ['./src/latest-address.js'],
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'warn',
   markdown: { format: 'detect', hooks: { onBrokenMarkdownLinks: 'throw' } },
-  i18n: { defaultLocale: 'en', locales: ['en'] },
+  i18n: {
+    defaultLocale: 'en',
+    locales: LOCALES,
+    path: 'i18n',
+    localeConfigs: Object.fromEntries(LOCALES.map((l) => [l, { label: languageOf(l).label, direction: languageOf(l).dir, htmlLang: l }])),
+  },
   headTags: [
+    // sets html[data-rail] from the ooa_rail cookie before the page is drawn (fold / full screen, as on every portal)
+    { tagName: 'script', attributes: { src: '/frame-rail.js' } },
     { tagName: 'link', attributes: { rel: 'apple-touch-icon', href: '/brand/apple-touch-icon.png' } },
     { tagName: 'meta', attributes: { name: 'theme-color', content: '#1F2A5C' } },
   ],
@@ -65,7 +95,7 @@ export default {
       },
       blog: false,
       pages: false,
-      theme: { customCss: ['./src/brand-tokens.css', '../../packages/portal-frame/frame.css', './src/custom.css'] },
+      theme: { customCss: ['./src/brand-tokens.css', '../../packages/portal-frame/frame.css', '../../packages/portal-frame/kit.css', './src/frame-docs.css', './src/custom.css'] },
       sitemap: { changefreq: 'weekly', priority: 0.5 },
     }],
   ],
