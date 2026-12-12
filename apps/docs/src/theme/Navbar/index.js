@@ -120,8 +120,8 @@ export default function Navbar() {
               <I name="caret" />
             </summary>
             <div className="of-user-menu">
-              <a href="https://oneofficeautomation.com/account">{t('frame.myAccount')}</a>
-              <a className="of-link" href="/_sso/signout">{t('frame.signOut')}</a>
+              <a href="https://oneofficeautomation.com/account"><I name="user" /><span>{t('frame.myAccount')}</span></a>
+              <a className="of-link" href="/_sso/signout"><I name="out" /><span>{t('frame.signOut')}</span></a>
             </div>
           </details>
           <button type="button" className="of-menu-btn" aria-controls="of-nav" aria-expanded={open} aria-label={t('frame.menu')} onClick={() => setOpen(!open)}><I name="menu" /></button>
@@ -139,6 +139,8 @@ export default function Navbar() {
               <a role="menuitem" href={frame.mainSite?.href} target="_blank" rel="noopener">{t('frame.mainSite')}<I name="ext" /><span className="of-sr"> ({t('frame.newTab')})</span></a>
             </div>
           </details>
+          <button type="button" className="of-icon-btn of-collapse" aria-pressed={rail === 'folded'} aria-label={rail === 'folded' ? t('frame.unfold') : t('frame.fold')}
+            title={rail === 'folded' ? t('frame.unfold') : t('frame.fold')} onClick={() => toggle('folded')}><I name="fold" /></button>
         </div>
         <div className="of-nav" id="of-nav">
           <nav className="of-tree" aria-label={t('site.docs')}>
