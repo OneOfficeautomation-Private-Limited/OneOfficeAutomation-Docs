@@ -8,7 +8,7 @@ name: Deploy docs
 on:
   push:
     branches: [main]
-    paths: [apps/docs/**, deploy/vps/gate/**, deploy/vps/sso-gate/**, .github/workflows/deploy-docs.yml]
+    paths: [apps/docs/**, packages/portal-frame/**, deploy/vps/gate/**, deploy/vps/sso-gate/**, .github/workflows/deploy-docs.yml]
   schedule:
     - cron: '40 1 * * *'
   repository_dispatch:

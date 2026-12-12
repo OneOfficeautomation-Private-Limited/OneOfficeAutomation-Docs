@@ -47,7 +47,7 @@
   --ifm-table-head-background: var(--soft);
   --ifm-table-stripe-background: transparent;
   --ifm-table-cell-padding: 9px 12px;
-  --ifm-navbar-height: 64px;
+  --ifm-navbar-height: 52px; /* the frame's strip (sticky), which the side menu and contents sit under */
   --ifm-navbar-background-color: var(--white);
   --ifm-navbar-shadow: none;
   --ifm-navbar-link-color: var(--ink-2);
@@ -78,23 +78,28 @@ h1, h2, h3, h4, .navbar__title { font-family: "Poppins", system-ui, -apple-syste
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 h1, h2, h3, h4 { letter-spacing: -0.015em; }
 
-/* ---------- header: white, the logo, "Docs" like the other portals' .logo .portal ---------- */
-.navbar { border-bottom: 1px solid var(--line); padding-inline: 24px; }
-.navbar__brand { gap: 12px; margin-right: 22px; color: var(--ink); }
-.navbar__logo { height: 40px; margin-right: 0; }
-.navbar__logo img { height: 40px; width: auto; }
-.navbar__title { font: 600 15px var(--display); color: var(--ink); border-left: 1px solid var(--line); padding-left: 12px; line-height: 24px; }
-.navbar__link { font-weight: 500; font-size: 14px; }
-.navbar__link--active { color: var(--ink); box-shadow: inset 0 -2px 0 var(--blue); font-weight: 600; }
-.navbar__items--right .navbar__link { color: var(--ink-2); }
-.navbar__search-input {
-  height: var(--ctl); border: 1px solid var(--edge); border-radius: var(--r-sm); background-color: var(--white);
-  color: var(--ink); font: 14px var(--text);
+/* ---------- the shared portal frame (src/theme/Navbar, packages/portal-frame/frame.css) ----------
+   The rail on the left for the whole height, the strip (where you are, search) on top of the page, Docusaurus' page
+   beside them. Docusaurus' own navbar and footer are not drawn. */
+html #__docusaurus { display: grid; grid-template-columns: 252px minmax(0, 1fr); grid-template-rows: auto auto 1fr; min-height: 100vh; }
+#__docusaurus > * { grid-column: 2; }
+#__docusaurus > .of-rail { grid-column: 1; grid-row: 1 / span 3; }
+.of-strip, .of-strip.navbar { position: sticky; top: 0; z-index: 30; background: var(--white); height: auto; padding: 10px 24px; box-shadow: none; }
+.of-search-docs { margin-left: auto; }
+.of-search-docs .navbar__search-input { width: 260px; height: 32px; border: 1px solid var(--edge); border-radius: 6px; background-color: var(--white);
+  color: var(--ink); font: 14px var(--text); }
+.of-search-docs .navbar__search-input::placeholder { color: var(--ink-2); opacity: 1; }
+.of-pages { display: none; }
+@media (max-width: 900px) {
+  html #__docusaurus { display: block; }
+  .of-search-docs { margin-left: 0; flex: 1 1 100%; }
+  .of-search-docs .navbar__search-input { width: 100%; }
+  /* phones: the page list of the open part, under the tree, white on the rail like Docusaurus' own mobile menu */
+  .of-pages { display: block; background: var(--white); border-radius: 6px; padding: 4px 0; max-height: 60vh; overflow-y: auto; }
+  .of-pages .navbar-sidebar__back { display: none; }
+  .of-rail .of-pages .menu__link, .of-rail .of-pages .menu__caret { color: var(--ink-2); }
+  .of-rail .of-pages .menu__link--active { color: var(--blue-dark); }
 }
-.navbar__search-input::placeholder { color: var(--muted); opacity: 1; }
-.navbar__search-input:focus { outline: 3px solid rgba(31, 116, 201, .35); border-color: var(--blue); }
-.dropdown__menu { border: 1px solid var(--line); box-shadow: var(--shadow); }
-.navbar-sidebar__brand { border-bottom: 1px solid var(--line); }
 
 /* ---------- side menu, breadcrumbs, table of contents ---------- */
 .theme-doc-sidebar-container { border-right-color: var(--line) !important; }
@@ -168,10 +173,6 @@ div[class*="codeBlockContainer"] { box-shadow: none; border-radius: var(--r-md);
 .pagination-nav__sublabel { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
 .pagination-nav__label { font: 600 15px var(--display); color: var(--link); }
 
-/* "Was this page helpful?" (src/theme/DocItem/Footer) */
-.doc-feedback { display: flex; gap: 16px 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 28px; padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--soft); }
-.doc-feedback h2 { font: 600 16px var(--display); margin: 0 0 2px; color: var(--ink); }
-.doc-feedback p { margin: 0; font-size: 14px; color: var(--ink-2); max-width: 60ch; }
 
 /* buttons: one height, one radius, one filled blue per area */
 .home-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--ctl); padding: 0 16px; border-radius: var(--r-sm);
@@ -236,34 +237,11 @@ html.docs-doc-id-index .markdown > p:first-of-type { font-size: inherit; color: 
 .home-popular small { font-size: 13px; color: var(--muted); }
 .home-more { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); background: var(--soft); border-radius: var(--r-lg); padding: 20px; }
 
-/* ---------- footer (src/theme/Footer): navy, four columns ---------- */
-.site-footer { background: var(--navy-deep); color: var(--on-navy); font-size: 14px; }
-.site-footer__cols { max-width: var(--wrap); margin: 0 auto; padding: 40px 24px 28px; display: grid; gap: 28px; grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)); }
-.site-footer p { margin: 12px 0 0; }
-.site-footer .logo-pill { display: inline-block; background: var(--white); border-radius: var(--r-sm); padding: 6px 10px; }
-.site-footer .logo-pill img { height: 30px; width: auto; display: block; }
-.site-footer h2 { color: var(--white); font: 600 14px var(--text); margin: 0 0 10px; letter-spacing: 0; }
-.site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.site-footer a { color: var(--on-navy); text-decoration: none; }
-.site-footer a:hover { color: var(--white); text-decoration: underline; }
-.site-footer__legal { border-top: 1px solid rgba(255, 255, 255, .14); }
-.site-footer__legal > div { max-width: var(--wrap); margin: 0 auto; padding: 14px 24px 18px; display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; }
-
-/* ---------- tablets and phones ---------- */
-@media (max-width: 996px) {
-  .navbar { padding-inline: 16px; }
-  .site-footer__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (max-width: 640px) {
-  .navbar__logo, .navbar__logo img { height: 34px; }
-  .navbar__brand { gap: 10px; margin-right: 8px; }
   .home-wrap { padding-inline: 16px; }
   .home-hero__grid { padding-top: 32px; padding-bottom: 36px; gap: 28px; }
   .home-search { flex-direction: column; }
   .home-search .home-btn { width: 100%; }
-  .site-footer__cols { grid-template-columns: minmax(0, 1fr); padding-inline: 16px; }
-  .site-footer__legal > div { padding-inline: 16px; }
-  .doc-feedback .home-btn { width: 100%; }
 }
-@media print { .navbar, .site-footer, .doc-feedback, .home-hero__media { display: none; } }
+@media print { .home-hero__media { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
