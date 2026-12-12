@@ -108,17 +108,6 @@ export default function DocsHome({ data }) {
           </section>
         )}
 
-        <section aria-labelledby="home-more" className="home-section home-more">
-          <h2 id="home-more" className="sr-only">More help</h2>
-          <a className="home-more__item" href="https://downloads.oneofficeautomation.com/">
-            <span className="home-icon"><Icon name="download" /></span>
-            <span><strong>Downloads</strong><span className="home-tile__text">Setup packages, runners and the browser connector.</span></span>
-          </a>
-          <a className="home-more__item" href="https://support.oneofficeautomation.com/">
-            <span className="home-icon"><Icon name="support" /></span>
-            <span><strong>Support</strong><span className="home-tile__text">Ask a question or raise a ticket with our team.</span></span>
-          </a>
-        </section>
       </div>
     </div>
   );

@@ -9,6 +9,22 @@ import { themes } from 'prism-react-renderer';
 const keys = JSON.parse(readFileSync(new URL('./help-keys.json', import.meta.url), 'utf8'));
 const VERSION = keys.version;
 
+// The tree in the shared portal frame (packages/portal-frame, src/theme/Navbar): this site's own sections only.
+// Each entry opens the first page of its part of a sidebar; `match` holds the first path parts of every page in it,
+// so the entry is marked while one of its pages is open.
+const SIDEBARS = JSON.parse(readFileSync(new URL('./sidebars.generated.json', import.meta.url), 'utf8'));
+const docsIn = (items) => items.flatMap((i) => (i.type === 'doc' ? [i.id] : i.type === 'category' ? [...(i.link?.type === 'doc' ? [i.link.id] : []), ...docsIn(i.items ?? [])] : []));
+const toUrl = (id) => `/${VERSION}/${id === 'index' ? '' : id.replace(/[/]index$/, '/')}`;
+function entry(label, items, extra = []) {
+  const ids = docsIn(items);
+  return { label, to: toUrl(ids[0]), match: [...new Set([...ids.map((id) => id.split('/')[0]), ...extra])].filter((m) => m !== 'index') };
+}
+const part = (sidebar, label) => SIDEBARS[sidebar].filter((i) => i.label === label);
+const FRAME_TREE = [
+  { group: 'Guides', items: [entry('User guide', part('guides', 'User guide')), entry('Install and operate', part('guides', 'Install and operate')), entry('Command line', part('guides', 'Command line (ooa)'))] },
+  { group: 'Reference', items: [entry('Product pages', SIDEBARS.product), entry('Commands', SIDEBARS.commands, ['commands']), entry('Error codes', SIDEBARS.errors, ['errors'])] },
+];
+
 // code blocks: navy (brand --navy-deep) with token colours that keep 4.5:1 on it
 const LIFT = { 'rgb(0, 0, 128)': '#9fb3e0', 'rgb(100, 102, 149)': '#b5cea8', '#808080': '#aab4cc', 'rgb(209, 105, 105)': '#ec9a9a' };
 const codeTheme = {
@@ -24,7 +40,7 @@ export default {
   baseUrl: '/',
   trailingSlash: false,
   favicon: 'brand/favicon.svg',
-  customFields: { version: VERSION },
+  customFields: { version: VERSION, frameTree: FRAME_TREE },
   clientModules: ['./src/latest-address.js'],
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'warn',
@@ -49,7 +65,7 @@ export default {
       },
       blog: false,
       pages: false,
-      theme: { customCss: ['./src/brand-tokens.css', './src/custom.css'] },
+      theme: { customCss: ['./src/brand-tokens.css', '../../packages/portal-frame/frame.css', './src/custom.css'] },
       sitemap: { changefreq: 'weekly', priority: 0.5 },
     }],
   ],
@@ -68,21 +84,13 @@ export default {
   ],
   themeConfig: {
     colorMode: { defaultMode: 'light', disableSwitch: true, respectPrefersColorScheme: false },
+    // drawn by src/theme/Navbar as the shared portal frame (the person top left, one tree, no links to other portals)
     navbar: {
       title: 'Docs',
-      // the site's root only redirects (nginx); the logo opens this version's home
       logo: { alt: 'ONEOFFICEAUTOMATION', src: 'brand/logo.svg', href: `/${VERSION}/`, width: 65, height: 40 },
-      items: [
-        { type: 'docSidebar', sidebarId: 'guides', label: 'Guides', position: 'left' },
-        { type: 'docSidebar', sidebarId: 'product', label: 'Product pages', position: 'left' },
-        { type: 'docSidebar', sidebarId: 'commands', label: 'Commands', position: 'left' },
-        { type: 'docSidebar', sidebarId: 'errors', label: 'Error codes', position: 'left' },
-        { type: 'docsVersionDropdown', position: 'right' },
-        { href: 'https://downloads.oneofficeautomation.com/', label: 'Downloads', position: 'right' },
-        { href: 'https://support.oneofficeautomation.com/', label: 'Support', position: 'right' },
-      ],
+      items: [],
     },
-    // drawn by src/theme/Footer (the portals' four-column footer)
+    // none: the frame's rail carries the legal links (src/theme/Footer draws nothing)
     footer: { style: 'dark' },
     tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
     prism: { theme: codeTheme, additionalLanguages: ['powershell', 'bash', 'json'] },
