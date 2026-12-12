@@ -80,11 +80,12 @@ h1, h2, h3, h4 { letter-spacing: -0.015em; }
 
 /* ---------- the shared portal frame (src/theme/Navbar, packages/portal-frame/frame.css) ----------
    The rail on the left for the whole height, the strip (where you are, search) on top of the page, Docusaurus' page
-   beside them. Docusaurus' own navbar and footer are not drawn. */
-html #__docusaurus { display: grid; grid-template-columns: 252px minmax(0, 1fr); grid-template-rows: auto auto 1fr; min-height: 100vh; }
+   beside them, the frame's footer (src/theme/Footer) at the bottom. Docusaurus' own navbar is not drawn. */
+html #__docusaurus { display: grid; grid-template-columns: 252px minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; min-height: 100vh; }
 #__docusaurus > * { grid-column: 2; }
-#__docusaurus > .of-rail { grid-column: 1; grid-row: 1 / span 3; }
-.of-strip, .of-strip.navbar { position: sticky; top: 0; z-index: 30; background: var(--white); height: auto; padding: 10px 24px; box-shadow: none; }
+#__docusaurus > .of-rail { grid-column: 1; grid-row: 1 / span 4; }
+.of-strip, .of-strip.navbar { position: sticky; top: 0; z-index: 30; background: var(--white); height: auto; min-height: 56px; padding: 0 32px; box-shadow: none; }
+.of-footer a { color: #174ba6; }
 .of-search-docs { margin-left: auto; }
 .of-search-docs .navbar__search-input { width: 260px; height: 32px; border: 1px solid var(--edge); border-radius: 6px; background-color: var(--white);
   color: var(--ink); font: 14px var(--text); }
@@ -92,7 +93,6 @@ html #__docusaurus { display: grid; grid-template-columns: 252px minmax(0, 1fr);
 .of-pages { display: none; }
 /* fold (icons only, 60px) and full screen (no rail): html[data-rail] from the ooa_rail cookie (static/frame-rail.js);
    the rail's own rules are the shared frame's (src/frame-docs.css, made from frame.css) */
-.of-strip .of-full { margin-left: 4px; }
 .of-rail .of-portal-row .of-portal { color: #fff; }
 @media (min-width: 901px) {
   html[data-rail="folded"] #__docusaurus { grid-template-columns: 60px minmax(0, 1fr); }
