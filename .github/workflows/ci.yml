@@ -19,12 +19,44 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --no-audit --no-fund
+      # main's error numbers, so the tests can check that no number given before has changed
+      - name: Fetch main
+        run: git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main || true
       - name: Tests
         run: npm test
       - name: Single sign-on service tests
         run: node --test deploy/vps/sso-gate/test.mjs
       - name: Shell scripts parse
         run: for f in deploy/*.sh deploy/vps/*.sh deploy/vps/gate/*.sh deploy/vps/sso-gate/*.sh; do [ -f "$f" ] && bash -n "$f"; done
+
+  build:
+    # The docs site built from the Platform's master, as the deploy does, then the frame and list checks on the built pages.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: OneOfficeautomation-Private-Limited/OneOfficeAutomation-Platform
+          ref: master
+          path: platform-src
+          sparse-checkout: |
+            docs
+            platform/build.gradle.kts
+            platform/ui/src
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Generate pages from the Platform
+        run: npm run generate --workspace apps/docs -- --platform "$GITHUB_WORKSPACE/platform-src"
+      - name: Build and check every Help address
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+        run: npm run build --workspace apps/docs
+      - name: Checks on the built pages
+        working-directory: apps/docs
+        run: node --test test/frame.test.mjs
 
   sign-in-gate:
     # The owner-only sign-in (deploy/vps/gate) with a real nginx 1.24, the same as the server.

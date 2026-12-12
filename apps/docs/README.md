@@ -43,3 +43,19 @@ Never commit made-up pictures.
 `generate` puts each page's date in its front matter: the Platform commit that last changed its source (the guide file,
 the command catalogue, the error list, or the files the product pages are read from). With a shallow Platform checkout
 there is no history, so no dates are written and the site shows none.
+
+## Frame, lists and error numbers (enterprise batch, 12 Dec 2026)
+
+- `src/theme/Navbar` draws the shared frame (packages/portal-frame): More sites (the only links to other portals),
+  an icon per tree entry, Fold menu, Full screen (Escape leaves it), Language. Fold / full screen are kept in the
+  `ooa_rail` cookie; `static/frame-rail.js` puts the state on `<html data-rail>` before the page is drawn and
+  `scripts/sync-brand.mjs` writes `src/frame-docs.css` (the frame's rules for it, from frame.css; not committed).
+- Error codes, Commands and Product pages are list pages in the page kit's look A (`src/components/ListPage`, kit.css):
+  search, filters, sort, chips, grouped list, numbered table, 25/50/100 rows. The state is in the address and read in
+  the browser; the built HTML shows the first page. The generator writes `<part>/index.mdx` and `<part>/_list.json`.
+  The groups the lists use are in `data/groups.json`.
+- Every error code has a fixed reference `E-<area>-<code>` (E-0121-001) kept in `data/error-numbers.json`. `generate`
+  adds new areas and codes at the end and never renumbers; it says when it added numbers: **commit the file then**.
+  `test/numbers.test.mjs` checks the file (unique numbers, nothing changed since main; with `OOA_PLATFORM_DIR`, that
+  every code has a number).
+- Languages: `i18n/README.md`.

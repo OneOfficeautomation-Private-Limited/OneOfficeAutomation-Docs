@@ -90,6 +90,15 @@ html #__docusaurus { display: grid; grid-template-columns: 252px minmax(0, 1fr);
   color: var(--ink); font: 14px var(--text); }
 .of-search-docs .navbar__search-input::placeholder { color: var(--ink-2); opacity: 1; }
 .of-pages { display: none; }
+/* fold (icons only, 60px) and full screen (no rail): html[data-rail] from the ooa_rail cookie (static/frame-rail.js);
+   the rail's own rules are the shared frame's (src/frame-docs.css, made from frame.css) */
+.of-strip .of-full { margin-left: 4px; }
+.of-rail .of-portal-row .of-portal { color: #fff; }
+@media (min-width: 901px) {
+  html[data-rail="folded"] #__docusaurus { grid-template-columns: 60px minmax(0, 1fr); }
+  html[data-rail="hidden"] #__docusaurus { grid-template-columns: minmax(0, 1fr); }
+  html[data-rail="hidden"] #__docusaurus > * { grid-column: 1; }
+}
 @media (max-width: 900px) {
   html #__docusaurus { display: block; }
   .of-search-docs { margin-left: 0; flex: 1 1 100%; }
@@ -100,6 +109,29 @@ html #__docusaurus { display: grid; grid-template-columns: 252px minmax(0, 1fr);
   .of-rail .of-pages .menu__link, .of-rail .of-pages .menu__caret { color: var(--ink-2); }
   .of-rail .of-pages .menu__link--active { color: var(--blue-dark); }
 }
+
+/* ---------- list pages (src/components/ListPage, the page kit's look A: packages/portal-frame/kit.css) ---------- */
+/* Errors, Commands, Product pages: the whole width, no side menu, the kit's own header */
+.ok-in-docs { padding: 4px 0 8px; }
+.ok-in-docs .ok-title { margin-top: 2px; }
+.ok-in-docs .ok-groups { top: calc(var(--ifm-navbar-height) + 12px); }
+.ok-in-docs .ok-table { display: table; width: 100%; border: 0; border-radius: 0; font-size: 14px; }
+.ok-in-docs .ok-table th, .ok-in-docs .ok-table td { border: 0; border-bottom: 1px solid var(--line); }
+.ok-in-docs .ok-table tr { border: 0; background: none; }
+.ok-in-docs .ok-table td:last-child { min-width: 0; }
+.ok-in-docs ul { padding-left: 0; }
+.ok-in-docs .ok-group ul { padding-left: 8px; }
+html[class~="docs-doc-id-errors/index"] .theme-doc-markdown, html[class~="docs-doc-id-commands/index"] .theme-doc-markdown,
+html[class~="docs-doc-id-pages/index"] .theme-doc-markdown { max-width: none; }
+html[class~="docs-doc-id-errors/index"] main .col, html[class~="docs-doc-id-commands/index"] main .col,
+html[class~="docs-doc-id-pages/index"] main .col { max-width: 100% !important; }
+html[class~="docs-doc-id-errors/index"] .theme-doc-breadcrumbs, html[class~="docs-doc-id-commands/index"] .theme-doc-breadcrumbs,
+html[class~="docs-doc-id-pages/index"] .theme-doc-breadcrumbs { display: none; }
+/* an error page's fields (reference, code, area, raised by) in the kit's look, inside the page's text */
+.markdown .ok-page-kit.ok-in-doc { padding: 0; margin: 0 0 22px; }
+.markdown .ok-in-doc .ok-fields { margin: 0; }
+.markdown .ok-in-doc dt { margin: 0; }
+.markdown .ok-in-doc dd { margin: 2px 0 0; }
 
 /* ---------- side menu, breadcrumbs, table of contents ---------- */
 .theme-doc-sidebar-container { border-right-color: var(--line) !important; }

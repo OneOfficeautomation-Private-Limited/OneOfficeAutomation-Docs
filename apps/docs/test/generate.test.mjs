@@ -66,7 +66,7 @@ test('generate: a page for every help key, sidebars and the key list', () => {
   const plat = fakePlatform();
   const out = mkdtempSync(join(tmpdir(), 'ooa-docs-'));
   try {
-    const r = generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out });
+    const r = generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out, numbersFile: join(out, 'numbers.json') });
     assert.equal(r.version, '9.9.9');
     for (const p of ['pages/activity', 'dialogs/run', 'settings/general', 'items/taskbot', 'commands/ooa/excel/open-workbook', 'errors/run-input-missing', 'errors/areas/run', 'user-guide/index', 'user-guide/01-getting-started'])
       assert.ok(existsSync(join(out, `${p}.md`)), p);
@@ -100,7 +100,7 @@ test('generate: screenshots where the files are, nothing where they are not; the
         { file: 'user-guide/01-getting-started.md', after: 'No such heading', shot: 'console-overview', caption: 'x' },
       ],
     }));
-    const r = generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out, shotsDir: shots, shotMap: join(shots, 'map.json') });
+    const r = generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out, numbersFile: join(out, 'numbers.json'), shotsDir: shots, shotMap: join(shots, 'map.json') });
     const page = readFileSync(join(out, 'pages/activity.md'), 'utf8');
     // right after the intro paragraph, before "In the menu"
     assert.match(page, /What is running &lt;now&gt;\.\n\n<figure class="shot">.*<img src="\/img\/shots\/page-activity\.png" alt="Agent Activity" width="1440" height="900" loading="lazy".*<\/figure>\n\nIn the menu/);
@@ -125,12 +125,54 @@ test('generate: no screenshots folder at all still builds every page; no dates w
   const plat = fakePlatform();
   const out = mkdtempSync(join(tmpdir(), 'ooa-docs-'));
   try {
-    const r = generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out, shotsDir: join(plat, 'no-shots'), shotMap: join(plat, 'no-map.json') });
+    const r = generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out, numbersFile: join(out, 'numbers.json'), shotsDir: join(plat, 'no-shots'), shotMap: join(plat, 'no-map.json') });
     assert.equal(r.shots.length, 0);
     assert.equal(r.lastUpdate, false);
     assert.equal(JSON.parse(readFileSync(join(out, 'help-keys.json'), 'utf8')).lastUpdate, false);
     assert.ok(!readFileSync(join(out, 'pages/activity.md'), 'utf8').includes('last_update'));
     const data = JSON.parse(readFileSync(join(out, 'index.mdx'), 'utf8').match(/<DocsHome data=\{(.*)\} \/>/)[1]);
     assert.equal(data.hero, null);
+  } finally { rmSync(plat, { recursive: true, force: true }); rmSync(out, { recursive: true, force: true }); }
+});
+
+test('generate: error references, prev/next within the area, and the three list pages (look A)', () => {
+  const plat = fakePlatform();
+  const out = mkdtempSync(join(tmpdir(), 'ooa-docs-'));
+  const numbersFile = join(plat, 'numbers.json');
+  try {
+    // an earlier numbers file: RUN is area 7 and RUN.INPUT_MISSING its code 4; a new code and a new area come after them
+    writeFileSync(numbersFile, JSON.stringify({ format: 'ooa-error-numbers/v1', areas: { RUN: { number: 7, codes: { 'RUN.INPUT_MISSING': 4 } } } }));
+    writeFileSync(join(plat, 'docs/reference/error-codes.md'), '3 codes in 2 areas.\n\n## AAA\n\n| Code | What it means | What to do | Where |\n|---|---|---|---|\n'
+      + '| `AAA.ONE` | First | Fix. | cli |\n\n## RUN\n\n| Code | What it means | What to do | Where |\n|---|---|---|---|\n'
+      + '| `RUN.INPUT_MISSING` | Missing | Give it. | runner |\n| `RUN.BAD` | Bad | Fix. | runner |\n');
+    const r = generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out, numbersFile, shotsDir: join(plat, 'x'), shotMap: join(plat, 'x.json') });
+    assert.deepEqual(r.newNumbers, ['E-0008-001 AAA.ONE', 'E-0007-005 RUN.BAD']);
+    const numbers = JSON.parse(readFileSync(numbersFile, 'utf8'));
+    assert.equal(numbers.areas.RUN.codes['RUN.INPUT_MISSING'], 4, 'a number given before never changes');
+    const missing = readFileSync(join(out, 'errors/run-input-missing.md'), 'utf8');
+    assert.match(missing, /<dt>Reference<\/dt><dd class="ok-mono">E-0007-004<\/dd>/);
+    assert.match(missing, /^pagination_next: "errors\/run-bad"$/m);
+    assert.doesNotMatch(missing, /^pagination_prev:/m);
+    assert.match(readFileSync(join(out, 'errors/run-bad.md'), 'utf8'), /^pagination_prev: "errors\/run-input-missing"$/m);
+    assert.match(readFileSync(join(out, 'errors/areas/run.md'), 'utf8'), /\| E-0007-004 \| \[RUN\.INPUT_MISSING\]/);
+
+    const mdx = readFileSync(join(out, 'errors/index.mdx'), 'utf8');
+    assert.match(mdx, /^displayed_sidebar: null$/m);
+    assert.match(mdx, /import data from '\.\/_list\.json';\n\n<ListPage data=\{data\} \/>/);
+    const list = JSON.parse(readFileSync(join(out, 'errors/_list.json'), 'utf8'));
+    assert.equal(list.base, '/9.9.9/errors');
+    assert.deepEqual(list.rows.map((x) => x.ref), ['E-0007-004', 'E-0007-005', 'E-0008-001']);
+    assert.deepEqual(list.rows[0], { ref: 'E-0007-004', code: 'RUN.INPUT_MISSING', area: 'RUN', group: 'Runs, platform and security', means: 'Missing', to: '/9.9.9/errors/run-input-missing' });
+    assert.deepEqual(list.filters.map((f) => f.name), ['group', 'area']);
+    assert.deepEqual(list.columns.map((c) => c.label), ['Reference', 'Code', 'Area', 'What it means']);
+    assert.deepEqual(list.groups.map((g) => [g.label, g.items.map((i) => i.value)]), [['Runs, platform and security', ['RUN']], ['Other', ['AAA']]]);
+
+    const cmds = JSON.parse(readFileSync(join(out, 'commands/_list.json'), 'utf8'));
+    assert.deepEqual(cmds.rows[0], { name: 'Open workbook', toolkit: 'Excel', tk: 'ooa.excel', group: 'Office files, email and documents', kind: 'Command',
+      id: 'ooa.excel/open_workbook', description: 'Opens | a file', to: '/9.9.9/commands/ooa/excel/open-workbook' });
+    assert.deepEqual(cmds.filters.map((f) => f.name), ['group', 'toolkit', 'type']);
+    const pages = JSON.parse(readFileSync(join(out, 'pages/_list.json'), 'utf8'));
+    assert.ok(pages.rows.some((x) => x.title === 'Agent Activity' && x.section === 'Run' && x.to === '/9.9.9/pages/activity'));
+    assert.ok(existsSync(join(out, 'commands/index.mdx')) && existsSync(join(out, 'pages/index.mdx')));
   } finally { rmSync(plat, { recursive: true, force: true }); rmSync(out, { recursive: true, force: true }); }
 });
