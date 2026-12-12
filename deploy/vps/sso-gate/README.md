@@ -54,6 +54,12 @@ SSO_PORT=3111
 SSO_DATA=/srv/portals/docs/shared/sso-sessions.json
 ```
 
+Optional: `SSO_STAFF_PATHS` (default `/internal`): comma-separated top parts of the site that only staff may open,
+that is a session opened with **Employee sign in** (a staff account on .com with two-step sign-in). Everyone else
+gets a "Staff only" page there. `off` turns the rule off. The rule is in the service, so nginx needs no change: the
+check reads the address the way nginx serves it (decoded once, `.` and `..` parts resolved, repeated slashes merged).
+On Docs, `/internal/` is the staff-only section built from the private Handbook (see `apps/docs/scripts/internal.mjs`).
+
 The registry entry on .com (admin → Portals → the portal): sign-in return address `https://<app>.oneofficeautomation.com/_sso/callback`,
 after sign-out `https://<app>.oneofficeautomation.com/_sso/signed-out`, sign-out call
 `https://<app>.oneofficeautomation.com/api/sso/backchannel-logout`. Then switch the entry on.

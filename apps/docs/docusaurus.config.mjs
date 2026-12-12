@@ -63,7 +63,11 @@ export default {
   baseUrl: '/',
   trailingSlash: false,
   favicon: 'brand/favicon.svg',
-  customFields: { version: VERSION, frameTree: FRAME_TREE, frame: FRAME, frameWords: FRAME_WORDS },
+  customFields: {
+    version: VERSION, frameTree: FRAME_TREE, frame: FRAME, frameWords: FRAME_WORDS,
+    // shown in the rail only when /_sso/me says the person signed in as staff (docusaurus.internal.config.mjs builds /internal/)
+    internalLink: { href: '/internal/', label: 'Internal (staff)', icon: 'shield' },
+  },
   clientModules: ['./src/latest-address.js'],
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'warn',

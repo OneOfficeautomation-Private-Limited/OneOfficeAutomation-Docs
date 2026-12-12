@@ -42,7 +42,7 @@ test('the Navbar names no other portal: More sites comes from sites.mjs, words f
 test('the tree\'s icons are icons of the frame', () => {
   const config = readFileSync(join(APP, 'docusaurus.config.mjs'), 'utf8');
   const icons = [...config.matchAll(/icon: '([a-z]+)'/g)].map((m) => m[1]);
-  assert.deepEqual(icons, ['book', 'server', 'terminal', 'grid', 'code', 'alert']);
+  assert.deepEqual(icons, ['book', 'server', 'terminal', 'grid', 'code', 'alert', 'shield']); // the last: the staff-only Internal link
   for (const i of [...icons, 'home', 'sites', 'globe', 'fold', 'unfold', 'full', 'unfull', 'check', 'ext']) assert.ok(ICON[i], i);
   assert.equal(SITES.length, 6);
 });

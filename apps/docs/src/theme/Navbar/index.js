@@ -65,9 +65,14 @@ export default function Navbar() {
   const icons = frame.icons ?? {};
   const I = ({ name }) => <Ico icons={icons} name={name} />;
   const t = useWords();
-  const home = `/${version}/`;
+  // the staff-only site (docusaurus.internal.config.mjs) has its own home and name; the public site is per version
+  const home = siteConfig.customFields.home ?? `/${version}/`;
+  const siteLabel = siteConfig.customFields.siteLabel ?? t('site.docs');
+  // a link to the other site: the public site shows "Internal" to staff only (/_sso/me says staff); the internal site always links back
+  const { internalLink, backLink } = siteConfig.customFields;
   const { pathname } = useLocation();
   const me = usePerson();
+  const otherSite = backLink ?? (me?.staff && internalLink ? internalLink : null);
   const [open, setOpen] = useState(false);
   const [rail, setRail] = useRail();
   const secondary = useNavbarSecondaryMenu();
@@ -109,7 +114,7 @@ export default function Navbar() {
 
   return (
     <>
-      <aside className="of-rail" aria-label={t('site.docs')} data-open={open ? '' : undefined}>
+      <aside className="of-rail" aria-label={siteLabel} data-open={open ? '' : undefined}>
         <div className="of-top">
           <details className="of-user">
             <summary aria-label={t('frame.account')}>
@@ -125,7 +130,7 @@ export default function Navbar() {
           <button type="button" className="of-menu-btn" aria-controls="of-nav" aria-expanded={open} aria-label={t('frame.menu')} onClick={() => setOpen(!open)}><I name="menu" /></button>
         </div>
         <div className="of-portal-row">
-          <Link className="of-portal" to={home} title={t('site.docs')}><I name="portal" /><span className="of-label">{t('site.docs')}</span></Link>
+          <Link className="of-portal" to={home} title={siteLabel}><I name="portal" /><span className="of-label">{siteLabel}</span></Link>
           <details className="of-pop of-sites">
             <summary className="of-icon-btn" aria-label={t('frame.moreSites')} title={t('frame.moreSites')}><I name="sites" /></summary>
             <div className="of-pop-menu" role="menu" aria-label={t('frame.moreSites')}>
@@ -139,7 +144,7 @@ export default function Navbar() {
           </details>
         </div>
         <div className="of-nav" id="of-nav">
-          <nav className="of-tree" aria-label={t('site.docs')}>
+          <nav className="of-tree" aria-label={siteLabel}>
             {item(home, t('frame.home'), 'home', isHome)}
             {frameTree.map((g) => (
               <div className="of-group" key={g.group}>
@@ -149,6 +154,14 @@ export default function Navbar() {
                 </ul>
               </div>
             ))}
+            {otherSite ? (
+              <div className="of-group">
+                <ul className="of-list">
+                  {/* a plain link: the other site is a separate build, so the router must not handle it */}
+                  <li><a className="of-item" href={otherSite.href} title={otherSite.label} data-other-site=""><I name={otherSite.icon} /><span className="of-label">{otherSite.label}</span></a></li>
+                </ul>
+              </div>
+            ) : null}
           </nav>
           {secondary.content ? <div className="of-pages">{secondary.content}</div> : null}
           <div className="of-foot">
@@ -177,7 +190,7 @@ export default function Navbar() {
         <button type="button" className="of-show-menu" onClick={() => setRail('open')}><I name="unfold" /><span>{t('frame.showMenu')}</span></button>
         <nav className="of-crumbs" aria-label={t('frame.breadcrumb')}>
           <ol>
-            <li>{isHome ? <span aria-current="page">{t('site.docs')}</span> : <Link to={home}>{t('site.docs')}</Link>}</li>
+            <li>{isHome ? <span aria-current="page">{siteLabel}</span> : <Link to={home}>{siteLabel}</Link>}</li>
             {current && <li><span>{current.group}</span></li>}
             {current && <li><Link to={current.it.to}>{current.it.label}</Link></li>}
           </ol>

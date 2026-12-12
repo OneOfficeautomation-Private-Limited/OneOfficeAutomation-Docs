@@ -13,7 +13,10 @@
 //   /_sso/signout    a page with a Sign out button; the POST ends the session, revokes the token, goes on to .com
 //   /_sso/signed-out the page after signing out
 //   /_sso/assets/*   the page's look (logo, CSS, fonts)
-//   /_sso/me         who is signed in, for the shared portal frame (packages/portal-frame): { name, detail } or 401
+//   /_sso/me         who is signed in, for the shared portal frame (packages/portal-frame): { name, detail, staff } or 401
+// Staff-only parts (SSO_STAFF_PATHS, default /internal): /_sso/check lets them through only for a session that was
+// opened with Employee sign-in (a staff account with two-step sign-in, claims ooa_staff + acr=mfa); everyone else
+// gets the "Staff only" page. The rule lives here, so nginx needs no change.
 //   POST /api/sso/backchannel-logout   .com signs a person out (logout_token, by sid or sub)
 //
 // Settings (environment, from the settings file): SSO_PORTAL, SSO_SITE_NAME, SSO_BASE_URL, SSO_ISSUER, SSO_CLIENT_ID,
@@ -67,6 +70,9 @@ export function configFromEnv(env = process.env) {
     port: Number(env.SSO_PORT || 0),
     host: env.SSO_HOST || '127.0.0.1',
     dataFile: env.SSO_DATA || '',
+    // path prefixes only staff (Employee sign-in, two-step) may open; 'off' turns the rule off
+    staffPaths: String(env.SSO_STAFF_PATHS ?? '/internal').toLowerCase() === 'off' ? []
+      : String(env.SSO_STAFF_PATHS ?? '/internal').split(',').map((x) => x.trim().replace(/\/+$/, '')).filter((x) => /^\/[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(x)),
     key: null,
   };
   const raw = String(env.SSO_KEY ?? '').trim();
@@ -97,6 +103,32 @@ const ASSET_V = (() => {
 const token = (n = 32) => randomBytes(n).toString('base64url');
 const sameText = (a, b) => { const x = Buffer.from(String(a)); const y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
 /** Where to go after signing in: a page of this site, never one of the sign-in addresses. */
+/**
+ * The path nginx will serve for this request address, as nginx sees it: decoded once, dot parts resolved, repeated
+ * slashes merged. null when it cannot be read (then a staff-only rule treats it as staff-only).
+ */
+export function servedPath(uri) {
+  try {
+    const raw = String(uri ?? '/').split(/[?#]/)[0];
+    const decoded = decodeURIComponent(raw);
+    if (decoded.includes('\u0000') || decoded.includes('\\')) return null;
+    // after decoding, "?" "#" and "%" are ordinary path characters to nginx; only "." and ".." parts are special
+    const parts = [];
+    for (const part of decoded.split('/')) {
+      if (part === '' || part === '.') continue;
+      if (part === '..') parts.pop(); else parts.push(part);
+    }
+    return `/${parts.join('/')}`;
+  } catch { return null; }
+}
+/** Does this request address fall under one of the staff-only prefixes? Unreadable addresses do. */
+export function isStaffPath(uri, prefixes) {
+  if (!prefixes?.length) return false;
+  const p = servedPath(uri);
+  if (p === null) return true;
+  const low = p.toLowerCase();
+  return prefixes.some((x) => low === x || low.startsWith(`${x}/`) || low.startsWith(`${x}.`));
+}
 const safeNext = (n) => (typeof n === 'string' && /^\/(?!\/)[\w\-/?=&%.#~+]*$/.test(n) && !n.startsWith('/_sso/') && n.length <= 500 ? n : '/');
 
 /** The sessions and pending sign-ins, kept in memory and written to one file (refresh tokens sealed with SSO_KEY). */
@@ -222,6 +254,10 @@ ${note ? `<p class="note">${esc(note)}</p>` : ''}<p>Use your oneofficeautomation
     { kind: 'employee', href: `${signInLink(next)}&as=staff` },
     { kind: 'register', href: registerLink(next) },
   ] });
+  // signed in, but not with Employee sign-in: the staff-only parts say so, with the way in for employees
+  const staffOnly = (res, next) => page(res, 403, 'Staff only', `<p>This part of ${esc(cfg.siteName)} is for OneOfficeAutomation employees.</p>
+<p>Use <strong>Employee sign in</strong>: a staff account on oneofficeautomation.com with two-step sign-in.</p>
+<p><a class="btn" href="/_sso/signout">Sign out</a> then sign in again with Employee sign in, or <a href="/">go back</a>.</p>`);
   const NOTES = {
     ended: 'Your sign-in ended (you signed out on oneofficeautomation.com, or your access was removed).',
     unreachable: 'oneofficeautomation.com could not be reached for an hour, so you were signed out. Try again.',
@@ -253,7 +289,9 @@ ${note ? `<p class="note">${esc(note)}</p>` : ''}<p>Use your oneofficeautomation
       const chk = await checkIdToken(idp, cfg, body.id_token, { sub: s.sub });
       if (chk.problem) return end(key, chk.problem);
       if (!portalRole(chk.claims, cfg.portal)) { await idp.revoke(body.refresh_token); return end(key, 'no_access'); }
-      Object.assign(s, { refresh: seal(cfg.key, body.refresh_token), idToken: body.id_token, nextCheck: Date.now() + CHECK_MS, unreachableSince: null, ...personOf(chk.claims, cfg.portal) });
+      Object.assign(s, { refresh: seal(cfg.key, body.refresh_token), idToken: body.id_token, nextCheck: Date.now() + CHECK_MS, unreachableSince: null, ...personOf(chk.claims, cfg.portal),
+        // staff stays staff only while .com still says so (two-step was proved at sign-in)
+        staff: s.staff === true && chk.claims.ooa_staff === true });
       store.save();
     } catch (e) {
       if (!e.unreachable) throw e;
@@ -277,18 +315,20 @@ ${note ? `<p class="note">${esc(note)}</p>` : ''}<p>Use your oneofficeautomation
 
     if (p === '/_sso/check') {
       const s = await sessionOf(req);
-      res.writeHead(s ? 204 : 401, { 'cache-control': 'no-store' });
+      const ok = s && (s.staff === true || !isStaffPath(req.headers['x-original-uri'], cfg.staffPaths));
+      res.writeHead(ok ? 204 : 401, { 'cache-control': 'no-store' });
       return res.end();
     }
     if (p === '/_sso/wall') {
       const original = String(req.headers['x-original-uri'] ?? '/');
+      if (isStaffPath(original, cfg.staffPaths) && await sessionOf(req)) return staffOnly(res, original);
       return wall(res, original === '/' ? 200 : 401, original);
     }
     if (p === '/_sso/me' && method === 'GET') {
       const s = await sessionOf(req);
       const json = (status, body) => { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); res.end(JSON.stringify(body)); };
       if (!s) return json(401, { error: 'signed_out' });
-      return json(200, { name: s.name || s.email, detail: [s.company, s.role].filter(Boolean).join(' · ') });
+      return json(200, { name: s.name || s.email, detail: [s.company, s.role].filter(Boolean).join(' · '), ...(s.staff === true ? { staff: true } : {}) });
     }
     if ((p === '/_sso/frame/frame.css' || p === '/_sso/frame/frame.js') && method === 'GET' && frame) {
       const file = path.join(FRAME_DIR, p.slice('/_sso/frame/'.length));
@@ -369,6 +409,7 @@ ${note ? `<p class="note">${esc(note)}</p>` : ''}<p>Use your oneofficeautomation
         sub: c.sub, sid: typeof c.sid === 'string' ? c.sid.slice(0, 100) : null, email: String(c.email).slice(0, 200), ...personOf(c, cfg.portal),
         refresh: seal(cfg.key, tok.body.refresh_token), idToken: tok.body.id_token,
         nextCheck: Date.now() + CHECK_MS, unreachableSince: null, at: Date.now(), usedAt: Date.now(),
+        staff: c.ooa_staff === true && c.acr === 'mfa',
       };
       store.save();
       log.info?.(`sso signed in sub=${c.sub} acr=${c.acr ?? ''}`);

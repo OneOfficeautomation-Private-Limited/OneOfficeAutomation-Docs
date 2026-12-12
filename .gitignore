@@ -13,3 +13,7 @@ apps/docs/.docusaurus/
 apps/docs/static/brand/
 apps/docs/src/brand-tokens.css
 apps/docs/src/frame-docs.css
+apps/docs/internal/
+apps/docs/internal-tree.json
+apps/docs/handbook-src/
+handbook-src/

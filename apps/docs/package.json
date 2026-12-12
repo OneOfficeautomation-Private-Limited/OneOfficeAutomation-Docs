@@ -9,7 +9,9 @@
     "build": "node scripts/sync-brand.mjs && docusaurus build --out-dir dist && node scripts/check-help.mjs dist",
     "serve": "docusaurus serve --dir dist --port 3200 --no-open",
     "start": "node scripts/sync-brand.mjs && docusaurus start --port 3200 --no-open",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "build:internal": "node scripts/sync-brand.mjs && docusaurus build --config docusaurus.internal.config.mjs --out-dir dist/internal && node scripts/check-internal.mjs dist",
+    "internal": "node scripts/internal.mjs"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",

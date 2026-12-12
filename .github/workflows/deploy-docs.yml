@@ -40,6 +40,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PLATFORM_REF: ${{ inputs.platform_ref || github.event.client_payload.ref || 'master' }}
+      # the staff-only section (/internal/) is built only when the read-only key of the private Handbook is set
+      HAS_HANDBOOK_KEY: ${{ secrets.HANDBOOK_READ_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -67,6 +69,28 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=8192
         run: npm run build --workspace apps/docs
+      # Staff-only pages: fetched from the private Handbook with a read-only deploy key, built as a separate site under
+      # /internal/ (own scripts and search), checked that nothing of it is in the public files. The Docs sign-in
+      # service opens /internal/ to Employee sign-in only. Without the key the section is left out of the release.
+      - name: Staff-only pages from the Handbook (private)
+        if: env.HAS_HANDBOOK_KEY == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: OneOfficeautomation-Private-Limited/OneOfficeAutomation-Handbook
+          ssh-key: ${{ secrets.HANDBOOK_READ_KEY }}
+          persist-credentials: false
+          path: handbook-src
+      - name: Build the staff-only section
+        if: env.HAS_HANDBOOK_KEY == 'true'
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+        run: |
+          npm run internal --workspace apps/docs -- --handbook "$GITHUB_WORKSPACE/handbook-src"
+          rm -rf "$GITHUB_WORKSPACE/handbook-src"
+          npm run build:internal --workspace apps/docs
+      - name: No staff-only section in this release
+        if: env.HAS_HANDBOOK_KEY != 'true'
+        run: echo "::warning::HANDBOOK_READ_KEY is not set, so /internal/ is not in this release"
       - name: Package
         run: tar -czf release.tgz -C apps/docs/dist .
       - name: Set up SSH

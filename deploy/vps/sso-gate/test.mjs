@@ -7,7 +7,7 @@ import { readFileSync, rmSync, mkdtempSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
-import { configFromEnv, createService, isEntry } from './server.mjs';
+import { configFromEnv, createService, isEntry, isStaffPath, servedPath } from './server.mjs';
 
 const b64u = (b) => Buffer.from(b).toString('base64url');
 const sha = (s) => createHash('sha256').update(s).digest('base64url');
@@ -247,6 +247,54 @@ test('the 15-minute check: access removed or signed out on .com ends the session
     s.unreachableSince = Date.now() - 61 * 60000; s.nextCheck = 0;
     assert.equal(await s3.b.check(), 401);
   } finally { idp.down = false; }
+});
+
+test('staff-only part (/internal): only Employee sign-in (staff + two-step) gets in; tricks in the address do not help', async () => {
+  const at = (b, uri) => b.go('/_sso/check', { headers: { 'x-original-uri': uri } }).then((r) => r.status);
+  const tricks = ['/internal/', '/internal', '/internal/assets/js/main.js', '/internal/search-index.json', '/%69nternal/', '/latest/../internal/',
+    '/latest/%2e%2e/internal/x', '/x%3F/../internal/', '/x%23/../internal/', '//internal/', '/./internal/', '/INTERNAL/', '/internal.html', '/%E0%A4%A'];
+  // signed out: the sign-in page, as everywhere
+  const out = browser();
+  assert.equal(await at(out, '/internal/'), 401);
+  const wall0 = await out.go('/_sso/wall', { headers: { 'x-original-uri': '/internal/' } });
+  assert.equal(wall0.status, 401);
+  assert.match(wall0.text, /Sign in to Docs/);
+  // a customer with Docs access: public pages yes, the staff part never
+  const { b: cust } = await signIn('sub-cust', reader('cust@t.test'));
+  assert.equal(await at(cust, '/latest/guide'), 204);
+  assert.equal(await at(cust, '/'), 204);
+  for (const u of tricks) assert.equal(await at(cust, u), 401, u);
+  const wall = await cust.go('/_sso/wall', { headers: { 'x-original-uri': '/internal/technical/' } });
+  assert.equal(wall.status, 403);
+  assert.match(wall.text, /Staff only/);
+  assert.match(wall.text, /Employee sign in/);
+  assert.equal(JSON.parse((await cust.go('/_sso/me')).text).staff, undefined);
+  // a staff account that signed in without two-step: still no
+  const { b: half } = await signIn('sub-half', reader('half@t.test', { ooa_staff: true }));
+  assert.equal(await at(half, '/internal/'), 401);
+  // staff with two-step: in, and the frame is told (for the Internal link)
+  const { b: staff } = await signIn('sub-staff', reader('staff@t.test', { ooa_staff: true, acr: 'mfa' }));
+  for (const u of tricks) assert.equal(await at(staff, u), 204, u);
+  assert.equal(await at(staff, '/latest/'), 204);
+  assert.equal(JSON.parse((await staff.go('/_sso/me')).text).staff, true);
+  // the staff mark removed on .com: gone at the next check, public pages still open
+  idp.people.set('sub-staff', reader('staff@t.test', { acr: 'mfa' }));
+  due();
+  assert.equal(await at(staff, '/internal/'), 401);
+  assert.equal(await at(staff, '/latest/'), 204);
+});
+
+test('staff-only addresses: read the way nginx serves them; the setting can list others or be off', () => {
+  assert.equal(servedPath('/a/./b//c/../d?x=/internal'), '/a/b/d');
+  assert.equal(servedPath('/a%2Fb'), '/a/b');
+  assert.equal(servedPath('/%E0%A4%A'), null);
+  assert.equal(servedPath('/a%5Cb'), null);
+  assert.equal(isStaffPath('/latest/internal-notes', ['/internal']), false, 'only the top part counts');
+  assert.equal(isStaffPath('/internalx/', ['/internal']), false);
+  assert.equal(isStaffPath('/internal/', []), false);
+  assert.deepEqual(configFromEnv(env()).staffPaths, ['/internal']);
+  assert.deepEqual(configFromEnv({ ...env(), SSO_STAFF_PATHS: '/internal/, /ops ,bad path' }).staffPaths, ['/internal', '/ops']);
+  assert.deepEqual(configFromEnv({ ...env(), SSO_STAFF_PATHS: 'off' }).staffPaths, []);
 });
 
 test('back-channel sign-out: by sid, by sub, no replay, bad tokens refused', async () => {
