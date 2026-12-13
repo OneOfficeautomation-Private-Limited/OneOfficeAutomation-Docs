@@ -257,10 +257,10 @@ function writeCommands(commands, out, ctx) {
   for (const tk of list) (byGroup.get(ctx.groupOf(tk.id)) ?? byGroup.set(ctx.groupOf(tk.id), []).get(ctx.groupOf(tk.id))).push(tk);
   const rows = list.flatMap((tk) => tk.items.map((c) => ({ name: c.name, toolkit: tk.name, tk: tk.id, group: ctx.groupOf(tk.id), kind: KINDS[c.kind] ?? 'Command',
     id: c.id, description: c.description ?? '', to: at(c.path) })));
-  writeListPage(out, 'commands', { title: 'Commands', description: `Every command agents can use: ${commands.length} in ${list.length} toolkits.`, last_update: updated }, {
+  writeListPage(out, 'commands', { title: 'Agent commands', description: `Every command agents can use: ${commands.length} in ${list.length} toolkits.`, last_update: updated }, {
     base: at('commands'),
     eyebrow: 'Reference',
-    title: 'Commands',
+    title: 'Agent commands',
     intro: 'Every command agents can use, with what it does. Open a command for its inputs and outputs.',
     badges: [`${commands.length.toLocaleString("en")} commands`, `${list.length} toolkits`],
     search: { placeholder: 'Find a command, toolkit or id' },
