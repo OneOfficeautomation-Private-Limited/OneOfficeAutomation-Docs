@@ -115,6 +115,17 @@ export default {
       highlightSearchTermsOnTargetPage: false,
       searchResultLimits: 10,
       explicitSearchResultPath: true,
+      // search filters: the search page offers Everywhere or one part; on a page in a part, the search bar looks there
+      // first and links to every result; elsewhere (home, categories) it looks everywhere
+      searchContextByPaths: [
+        { label: 'User guide', path: `${VERSION}/user-guide` },
+        { label: 'Install and operate', path: `${VERSION}/infrastructure` },
+        { label: 'Agent commands', path: `${VERSION}/commands` },
+        { label: 'Error codes', path: `${VERSION}/errors` },
+        { label: 'Product pages', path: `${VERSION}/pages` },
+        { label: 'OneOfficeAutomation Portals', path: `${VERSION}/portals` },
+      ],
+      useAllContextsWithNoSearchContext: true,
     }],
   ],
   themeConfig: {
