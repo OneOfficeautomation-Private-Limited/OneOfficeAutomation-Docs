@@ -120,7 +120,7 @@ test('generate: screenshots where the files are, nothing where they are not; the
     assert.match(home, /^displayed_sidebar: null$/m);
     assert.match(home, /import DocsHome from '@site\/src\/components\/DocsHome';/);
     const data = JSON.parse(home.match(/<DocsHome data=\{(.*)\} \/>/)[1]);
-    assert.deepEqual(data.tiles.map((t) => t.to), ['/9.9.9/user-guide/getting-started', '/9.9.9/commands', '/9.9.9/errors', '/9.9.9/infrastructure']);
+    assert.deepEqual(data.tiles.map((t) => t.to), ['/9.9.9/commands', '/9.9.9/errors', '/9.9.9/pages']);
     assert.equal(data.hero.src, '/img/shots/console-overview.png');
     const cmd = readFileSync(join(out, 'commands/ooa/excel/open-workbook.md'), 'utf8');
     assert.match(cmd, /<div class="doc-summary">\n\n\*\*Command\*\* in the \[Excel\]\(index\.md\) toolkit · id `ooa\.excel\/open_workbook` · 1 input \(1 required\), no outputs\n\n<\/div>/);

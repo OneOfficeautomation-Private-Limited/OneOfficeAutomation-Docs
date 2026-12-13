@@ -1,9 +1,11 @@
 // The docs home page (docs/index.mdx, written by scripts/generate.mjs with the data below): a navy hero with the search
-// box, tiles for the main areas, popular topics and where else to get help. Only pages that exist are passed in.
+// box, the six categories (data/categories.json), a learning path per role, popular topics and the reference lists.
+// Only pages that exist are passed in.
 import React, { useState } from 'react';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import { useHistory } from '@docusaurus/router';
+import { CatIcon } from '@site/src/components/DocsPrefs';
 
 /** Our own stroke icons on a 24 px grid. */
 const ICONS = {
@@ -47,7 +49,7 @@ function HeroSearch() {
 }
 
 export default function DocsHome({ data }) {
-  const { lead, stats = [], hero, tiles = [], popular = [], roles = [] } = data;
+  const { lead, stats = [], hero, tiles = [], popular = [], roles = [], categories = [], paths = [] } = data;
   return (
     <div className="docs-home">
       <section className="home-hero" aria-labelledby="home-title">
@@ -85,17 +87,33 @@ export default function DocsHome({ data }) {
       </section>
 
       <div className="home-wrap home-body">
-        <section aria-labelledby="home-areas">
-          <h2 id="home-areas">Browse the documentation</h2>
-          <div className="home-tiles">
-            {tiles.map((t) => (
-              <Link key={t.to} className="home-tile" to={t.to}>
-                <span className="home-icon"><Icon name={t.icon} /></span>
-                <span><strong>{t.title}</strong><span className="home-tile__text">{t.text}</span></span>
-              </Link>
-            ))}
-          </div>
-        </section>
+        {categories.length > 0 && (
+          <section aria-labelledby="home-cats">
+            <h2 id="home-cats">Start with what you want to do</h2>
+            <p className="home-sub">Each category is made of short modules: what it is, who it is for, the steps, and where to go deeper.</p>
+            <div className="home-cats">
+              {categories.map((c) => (
+                <Link key={c.key} className={`home-cat dp-${c.color}`} to={c.to}>
+                  <span className="dp-icon dp-icon--lg"><CatIcon name={c.icon} /></span>
+                  <strong>{c.title}</strong>
+                  <span className="home-tile__text">{c.line}</span>
+                  <span className="home-cat__count">{c.count} modules<Icon name="arrow" /></span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {paths.length > 0 && (
+          <section aria-labelledby="home-paths" className="home-section">
+            <h2 id="home-paths">Or follow the path for your role</h2>
+            <ul className="home-paths">
+              {paths.map((p) => (
+                <li key={p.to}><Link to={p.to}><strong>{p.label}</strong><span>{p.text}</span></Link></li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {popular.length > 0 && (
           <section aria-labelledby="home-popular" className="home-section">
@@ -108,6 +126,19 @@ export default function DocsHome({ data }) {
           </section>
         )}
 
+        {tiles.length > 0 && (
+          <section aria-labelledby="home-areas" className="home-section">
+            <h2 id="home-areas">Reference</h2>
+            <div className="home-tiles">
+              {tiles.map((t) => (
+                <Link key={t.to} className="home-tile" to={t.to}>
+                  <span className="home-icon"><Icon name={t.icon} /></span>
+                  <span><strong>{t.title}</strong><span className="home-tile__text">{t.text}</span></span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );

@@ -356,16 +356,13 @@ function writeErrors(errors, out, ctx) {
 
 // ---------- home and sidebars ----------
 /** The home page's tiles: [address without version, title, line, icon]. Only pages that exist get a tile. */
+/** The home page's Reference row (the categories come from data/categories.json): [address without version, title, line,
+ *  icon]. Only pages that exist get a tile. */
 export const HOME_TILES = [
-  ['user-guide/getting-started', 'Get started', 'Install, sign in and run your first agent.', 'rocket'],
-  ['user-guide/studio-basics', 'Build agents in Studio', 'Make agents from steps, variables and checks in OneAgentStudio.', 'studio'],
-  ['user-guide/operators-guide', 'Run and schedule', 'Run agents on runners, schedule and trigger them, follow every run.', 'clock'],
-  ['user-guide/administrators-guide', 'Administration', 'People, roles, sign-in, credentials, settings and licences.', 'shield'],
-  ['pages/docautomation', 'Document automation', 'Read invoices and other documents, check them and pass the data on.', 'document'],
-  ['commands', 'Commands reference', 'Every command agents can use, with its inputs and outputs ({commands}).', 'blocks'],
+  ['commands', 'Agent commands', 'Every step agents can use, by toolkit, with its inputs and outputs ({commands}).', 'blocks'],
   ['errors', 'Error codes', 'What each error code means and what to do ({errors}).', 'alert'],
+  ['pages', 'Product pages', 'One page for each screen, dialog and setting of the product ({ui}).', 'studio'],
   ['release-notes', "What's new", 'Release notes: what changed in each version.', 'spark'],
-  ['infrastructure', 'Install and operate', 'System requirements, Windows, Linux and containers, upgrades, backups.', 'server'],
 ];
 /** Popular topics: [chapter address, heading words, label]. Only headings that exist are listed. */
 export const POPULAR = [
