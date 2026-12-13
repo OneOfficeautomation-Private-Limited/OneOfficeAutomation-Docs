@@ -5,13 +5,17 @@ docs.oneofficeautomation.com, built with Docusaurus from a Platform checkout. Se
 ```
 npm run generate -- --platform C:\OOA\OneOfficeAutomation-Platform
 npm run build    # dist/, then fails if a Help address the product shows has no page
-npm run serve    # http://localhost:3200/0.2.0/
+npm run serve    # http://localhost:3200/1.0.0/ (the version in the Platform checkout)
 ```
 
 Notes:
 - `package.json` has no `"type": "module"` on purpose: with it, webpack treats Docusaurus' generated files as strict
   modules and the build fails with `require.resolveWeak is not a function`. Config files are `.mjs` instead.
 - Hand-written pages go in `content/<same path>.md` and replace the generated page.
+- Version: the site is built for the version in the Platform's `platform/build.gradle.kts`. A development version
+  (`1.0.0-dev`) is published as its release (`/1.0.0/`), so the addresses do not change when the release ships.
+  The site holds one version; an address under another version (`/0.2.0/...`, a dev build's `/1.0.0-dev/...`) opens
+  the same page in this one (`src/latest-address.js`).
 
 ## Look (packages/brand)
 

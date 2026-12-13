@@ -257,10 +257,10 @@ function writeCommands(commands, out, ctx) {
   for (const tk of list) (byGroup.get(ctx.groupOf(tk.id)) ?? byGroup.set(ctx.groupOf(tk.id), []).get(ctx.groupOf(tk.id))).push(tk);
   const rows = list.flatMap((tk) => tk.items.map((c) => ({ name: c.name, toolkit: tk.name, tk: tk.id, group: ctx.groupOf(tk.id), kind: KINDS[c.kind] ?? 'Command',
     id: c.id, description: c.description ?? '', to: at(c.path) })));
-  writeListPage(out, 'commands', { title: 'Commands', description: `Every command agents can use: ${commands.length} in ${list.length} toolkits.`, last_update: updated }, {
+  writeListPage(out, 'commands', { title: 'Agent commands', description: `Every command agents can use: ${commands.length} in ${list.length} toolkits.`, last_update: updated }, {
     base: at('commands'),
     eyebrow: 'Reference',
-    title: 'Commands',
+    title: 'Agent commands',
     intro: 'Every command agents can use, with what it does. Open a command for its inputs and outputs.',
     badges: [`${commands.length.toLocaleString("en")} commands`, `${list.length} toolkits`],
     search: { placeholder: 'Find a command, toolkit or id' },
@@ -356,16 +356,13 @@ function writeErrors(errors, out, ctx) {
 
 // ---------- home and sidebars ----------
 /** The home page's tiles: [address without version, title, line, icon]. Only pages that exist get a tile. */
+/** The home page's Reference row (the categories come from data/categories.json): [address without version, title, line,
+ *  icon]. Only pages that exist get a tile. */
 export const HOME_TILES = [
-  ['user-guide/getting-started', 'Get started', 'Install, sign in and run your first agent.', 'rocket'],
-  ['user-guide/studio-basics', 'Build agents in Studio', 'Make agents from steps, variables and checks in OneAgentStudio.', 'studio'],
-  ['user-guide/operators-guide', 'Run and schedule', 'Run agents on runners, schedule and trigger them, follow every run.', 'clock'],
-  ['user-guide/administrators-guide', 'Administration', 'People, roles, sign-in, credentials, settings and licences.', 'shield'],
-  ['pages/docautomation', 'Document automation', 'Read invoices and other documents, check them and pass the data on.', 'document'],
-  ['commands', 'Commands reference', 'Every command agents can use, with its inputs and outputs ({commands}).', 'blocks'],
+  ['commands', 'Agent commands', 'Every step agents can use, by toolkit, with its inputs and outputs ({commands}).', 'blocks'],
   ['errors', 'Error codes', 'What each error code means and what to do ({errors}).', 'alert'],
+  ['pages', 'Product pages', 'One page for each screen, dialog and setting of the product ({ui}).', 'studio'],
   ['release-notes', "What's new", 'Release notes: what changed in each version.', 'spark'],
-  ['infrastructure', 'Install and operate', 'System requirements, Windows, Linux and containers, upgrades, backups.', 'server'],
 ];
 /** Popular topics: [chapter address, heading words, label]. Only headings that exist are listed. */
 export const POPULAR = [
@@ -405,7 +402,7 @@ function pageUrls(out) {
 }
 
 /** What the home page shows (src/components/DocsHome), from what was generated. */
-export function homeData({ version, counts, urls, headings, shotsDir }) {
+export function homeData({ version, counts, urls, headings, shotsDir, categories = null }) {
   const at = (u) => `/${version}/${u}`.replace(/\/$/, '/');
   const fill = (t) => t.replace(/\{(\w+)\}/g, (_, k) => String(counts[k] ?? ''));
   const tiles = HOME_TILES.filter(([u]) => urls.has(u)).map(([u, title, text, icon]) => ({ to: at(u), title, text: fill(text), icon }));
@@ -422,6 +419,9 @@ export function homeData({ version, counts, urls, headings, shotsDir }) {
     stats: [`${counts.guides} guides`, `${counts.ui} product pages`, `${counts.commands} commands`, `${counts.errors} error codes`],
     hero: shot ? { src: shot.src, width: shot.width, height: shot.height, alt: 'One CommandCenter', caption: 'One CommandCenter, the web console.' } : null,
     tiles, popular, roles,
+    // data/categories.json: the six category cards and a learning path per role
+    categories: categories ? categories.categories.map((c) => ({ key: c.key, title: c.title, line: c.line, icon: c.icon, color: c.color, to: c.to, count: c.modules.length })) : [],
+    paths: categories ? categories.roles.map((r) => ({ label: r.label, text: r.text, to: r.to })) : [],
   };
 }
 
@@ -490,13 +490,79 @@ function sidebars(guides, groups, toolkits, areas) {
   };
 }
 
+// ---------- categories, modules and learning paths ----------
+/** A page with no sidebar, title or table of contents, drawn by one component. */
+function componentPage(out, path, fields, component, data) {
+  const md = front({ ...fields, custom_edit_url: null, hide_title: true, hide_table_of_contents: true })
+    .replace(/\n---\n\n$/, '\ndisplayed_sidebar: null\npagination_prev: null\npagination_next: null\n---\n\n')
+    + `import ${component} from '@site/src/components/${component}';\n\n<${component} data={${JSON.stringify(data)}} />\n`;
+  write(out, path, md, 'mdx');
+}
+
+/** The six categories of data/categories.json: a page each (/<key>), a learning path per role (/paths/<role>), and what
+ *  the home page and the menu show. A link to a page that was not generated is left out with a warning; one to a
+ *  heading the guide does not have keeps the page and drops the heading. */
+export function writeCategories(out, file, headings, ctx) {
+  if (!existsSync(file)) return null;
+  const cfg = JSON.parse(readFileSync(file, 'utf8'));
+  const urls = pageUrls(out);
+  const ids = new Map();
+  for (const h of headings) { const u = urlOfOut(h.outRel); if (!ids.has(u)) ids.set(u, new Set()); ids.get(u).add(h.id); }
+  const at = (p) => `/${ctx.version}/${p}`.replace(/\/$/, '');
+  const roleOf = Object.fromEntries(cfg.roles.map((r) => [r.key, r]));
+  const seen = new Set();
+  const cats = cfg.categories.map((c) => ({
+    key: c.key, title: c.title, icon: c.icon, color: c.color, line: c.line, to: at(c.key),
+    modules: c.modules.map((m) => {
+      if (seen.has(m.id)) throw new Error(`categories.json: module id ${m.id} is used twice`);
+      seen.add(m.id);
+      for (const w of m.who) if (!roleOf[w]) throw new Error(`categories.json: ${m.id} names the role ${w}, which is not in roles`);
+      const links = [];
+      for (const l of m.links) {
+        const [page, anchor] = l.to.split('#');
+        if (!urls.has(page)) { ctx.warnings.push(`categories.json: ${m.id} links to ${page}, which has no page`); continue; }
+        let to = at(page);
+        if (anchor) {
+          if (ids.has(page) && !ids.get(page).has(anchor)) ctx.warnings.push(`categories.json: ${m.id}: ${page} has no heading #${anchor}`);
+          else to += `#${anchor}`;
+        }
+        links.push({ to, label: l.label });
+      }
+      return { id: m.id, title: m.title, who: m.who, hosting: m.hosting, what: m.what, steps: m.steps, links, to: `${at(c.key)}#${m.id}` };
+    }),
+  }));
+  const byId = new Map(cats.flatMap((c) => c.modules.map((m) => [m.id, { ...m, category: c.title, categoryKey: c.key, color: c.color, icon: c.icon }])));
+  const roles = cfg.roles.map((r) => ({ ...r, to: at(`paths/${r.key}`) }));
+  const common = { roles: cfg.roles, hosting: cfg.hosting };
+  cats.forEach((c, i) => {
+    const next = cats[(i + 1) % cats.length];
+    componentPage(out, `${c.key}/index`, { title: c.title, description: c.line }, 'CategoryPage', { ...common, category: c, next: { title: next.title, to: next.to } });
+  });
+  for (const r of roles) {
+    const steps = (cfg.paths[r.key] ?? []).map((id) => {
+      if (!byId.has(id)) throw new Error(`categories.json: the ${r.key} path names ${id}, which is no module`);
+      return byId.get(id);
+    });
+    componentPage(out, `paths/${r.key}`, { title: `Learning path: ${r.label}`, description: r.text }, 'PathPage', { ...common, role: r, steps, roleList: roles });
+  }
+  return { categories: cats.map(({ modules, ...c }) => ({ ...c, modules: modules.map((m) => ({ id: m.id, title: m.title, who: m.who, hosting: m.hosting, to: m.to })) })), roles, hosting: cfg.hosting };
+}
+
 // ---------- main ----------
+/** "1.0.0-dev" -> "1.0.0"; a release version stays as it is. */
+export const releaseOf = (v) => String(v).replace(/-[0-9A-Za-z.-]+$/, '');
+
 export function generate({ platformDir, out = join(APP, 'docs'), ref = 'master', contentDir = join(APP, 'content'), metaDir = APP,
   shotsDir = join(APP, 'static', 'img', 'shots'), shotMap = join(APP, 'shots.json'),
-  numbersFile = join(APP, 'data', 'error-numbers.json'), groupsFile = join(APP, 'data', 'groups.json') }) {
+  numbersFile = join(APP, 'data', 'error-numbers.json'), groupsFile = join(APP, 'data', 'groups.json'),
+  categoriesFile = join(APP, 'data', 'categories.json') }) {
   const gradle = readFileSync(join(platformDir, 'platform', 'build.gradle.kts'), 'utf8');
-  const version = (gradle.match(/version = "([^"]+)"/) ?? [])[1];
-  if (!version) throw new Error('No version in platform/build.gradle.kts');
+  const productVersion = (gradle.match(/version = "([^"]+)"/) ?? [])[1];
+  if (!productVersion) throw new Error('No version in platform/build.gradle.kts');
+  // a development version (1.0.0-dev) is published as its release (1.0.0): the address customers will use from the
+  // release on is the one the site already has; a dev build's Help links (/1.0.0-dev/...) are sent on by
+  // src/latest-address.js
+  const version = releaseOf(productVersion);
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
 
@@ -514,10 +580,13 @@ export function generate({ platformDir, out = join(APP, 'docs'), ref = 'master',
   ctx.refOf = numbered.refOf;
   const areas = writeErrors(errors, out, ctx);
   if (existsSync(contentDir)) cpSync(contentDir, out, { recursive: true });
+  // the categories after the hand-written pages (content/portals/...), so their links can point at them
+  const categories = writeCategories(out, categoriesFile, guides.headings, ctx);
+  writeFileSync(join(metaDir, 'categories.generated.json'), `${JSON.stringify(categories, null, 1)}\n`);
   // the home page last, so its tiles only point at pages that exist (a hand-written content/index.md replaces it)
   if (!existsSync(join(out, 'index.md'))) {
     const counts = { guides: guides.files.length, ui: uiKeys.size, commands: commands.length, errors: errors.length };
-    writeHome(out, homeData({ version, counts, urls: pageUrls(out), headings: guides.headings, shotsDir }), lastUpdate(ctx.dates, 'docs'));
+    writeHome(out, homeData({ version, counts, urls: pageUrls(out), headings: guides.headings, shotsDir, categories }), lastUpdate(ctx.dates, 'docs'));
   }
 
   const helpKeys = [...uiKeys.keys(), ...commands.map((c) => commandKey(c.id)), ...errors.map((e) => `error:${e.code}`)];
@@ -530,7 +599,7 @@ export function generate({ platformDir, out = join(APP, 'docs'), ref = 'master',
   writeFileSync(join(metaDir, 'sidebars.generated.json'), `${JSON.stringify(sidebars(guides, groups, toolkits, areas), null, 1)}\n`);
   // lastUpdate: every page has its "Last updated" date in its front matter (docusaurus.config.mjs shows dates only then)
   writeFileSync(join(metaDir, 'help-keys.json'), `${JSON.stringify({ version, ref, lastUpdate: ctx.dates.known, keys: Object.fromEntries([...paths].map(([p, k]) => [k, p])) }, null, 1)}\n`);
-  return { version, newNumbers: numbered.added, guides: guides.files.length, ui: uiKeys.size, commands: commands.length, errors: errors.length, keys: paths.size, shots: ctx.placed, warnings: ctx.warnings, lastUpdate: ctx.dates.known };
+  return { version, productVersion, newNumbers: numbered.added, guides: guides.files.length, ui: uiKeys.size, commands: commands.length, errors: errors.length, keys: paths.size, shots: ctx.placed, warnings: ctx.warnings, lastUpdate: ctx.dates.known };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -539,7 +608,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const platformDir = opt('platform') ?? process.env.OOA_PLATFORM_DIR;
   if (!platformDir) { console.error('Usage: node scripts/generate.mjs --platform <Platform checkout> [--ref <tag>] [--out docs]'); process.exit(2); }
   const r = generate({ platformDir: resolve(platformDir), ref: opt('ref') ?? 'master', out: opt('out') ? resolve(opt('out')) : undefined });
-  console.log(`Docs ${r.version}: ${r.guides} guides, ${r.ui} product pages, ${r.commands} commands, ${r.errors} error codes (${r.keys} help addresses).`);
+  console.log(`Docs ${r.version}${r.productVersion !== r.version ? ` (product ${r.productVersion})` : ''}: ${r.guides} guides, ${r.ui} product pages, ${r.commands} commands, ${r.errors} error codes (${r.keys} help addresses).`);
   console.log(`Screenshots placed: ${r.shots.length}. Last updated dates: ${r.lastUpdate ? 'yes' : 'no (the Platform checkout has no history)'}.`);
   if (r.newNumbers.length) console.log(`New error numbers (commit apps/docs/data/error-numbers.json): ${r.newNumbers.length}, for example ${r.newNumbers.slice(0, 3).join(', ')}.`);
   for (const w of r.warnings) console.warn(`Warning: ${w}`);

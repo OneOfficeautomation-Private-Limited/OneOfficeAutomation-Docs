@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { commandKey, helpPath } from '../scripts/lib/helpkeys.mjs';
 import { headingId, mdText, rewriteLinks } from '../scripts/generate.mjs';
-import { generate } from '../scripts/generate.mjs';
+import { generate, releaseOf } from '../scripts/generate.mjs';
 import { pngHeader } from './helpers/png.mjs';
 
 test('help addresses match the product (cases from platform/ui/src/shell/helpCatalogue.test.ts)', () => {
@@ -16,6 +16,12 @@ test('help addresses match the product (cases from platform/ui/src/shell/helpCat
   assert.equal(helpPath(commandKey('ooa.active_directory/add_to_group')), 'commands/ooa/active-directory/add-to-group');
   assert.equal(helpPath('docs:overview'), 'docss/overview');
   assert.equal(helpPath('item:TaskBot'), 'items/taskbot');
+});
+
+test('a development version is published as its release', () => {
+  assert.equal(releaseOf('1.0.0-dev'), '1.0.0');
+  assert.equal(releaseOf('1.1.0-rc.1'), '1.1.0');
+  assert.equal(releaseOf('1.0.0'), '1.0.0');
 });
 
 test('text is safe for Markdown', () => {
@@ -66,7 +72,7 @@ test('generate: a page for every help key, sidebars and the key list', () => {
   const plat = fakePlatform();
   const out = mkdtempSync(join(tmpdir(), 'ooa-docs-'));
   try {
-    const r = generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out, numbersFile: join(out, 'numbers.json') });
+    const r = generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out, numbersFile: join(out, 'numbers.json'), categoriesFile: join(plat, 'none') });
     assert.equal(r.version, '9.9.9');
     for (const p of ['pages/activity', 'dialogs/run', 'settings/general', 'items/taskbot', 'commands/ooa/excel/open-workbook', 'errors/run-input-missing', 'errors/areas/run', 'user-guide/index', 'user-guide/01-getting-started'])
       assert.ok(existsSync(join(out, `${p}.md`)), p);
@@ -100,7 +106,7 @@ test('generate: screenshots where the files are, nothing where they are not; the
         { file: 'user-guide/01-getting-started.md', after: 'No such heading', shot: 'console-overview', caption: 'x' },
       ],
     }));
-    const r = generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out, numbersFile: join(out, 'numbers.json'), shotsDir: shots, shotMap: join(shots, 'map.json') });
+    const r = generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out, numbersFile: join(out, 'numbers.json'), shotsDir: shots, shotMap: join(shots, 'map.json'), categoriesFile: join(plat, 'none') });
     const page = readFileSync(join(out, 'pages/activity.md'), 'utf8');
     // right after the intro paragraph, before "In the menu"
     assert.match(page, /What is running &lt;now&gt;\.\n\n<figure class="shot">.*<img src="\/img\/shots\/page-activity\.png" alt="Agent Activity" width="1440" height="900" loading="lazy".*<\/figure>\n\nIn the menu/);
@@ -114,7 +120,7 @@ test('generate: screenshots where the files are, nothing where they are not; the
     assert.match(home, /^displayed_sidebar: null$/m);
     assert.match(home, /import DocsHome from '@site\/src\/components\/DocsHome';/);
     const data = JSON.parse(home.match(/<DocsHome data=\{(.*)\} \/>/)[1]);
-    assert.deepEqual(data.tiles.map((t) => t.to), ['/9.9.9/user-guide/getting-started', '/9.9.9/commands', '/9.9.9/errors', '/9.9.9/infrastructure']);
+    assert.deepEqual(data.tiles.map((t) => t.to), ['/9.9.9/commands', '/9.9.9/errors', '/9.9.9/pages']);
     assert.equal(data.hero.src, '/img/shots/console-overview.png');
     const cmd = readFileSync(join(out, 'commands/ooa/excel/open-workbook.md'), 'utf8');
     assert.match(cmd, /<div class="doc-summary">\n\n\*\*Command\*\* in the \[Excel\]\(index\.md\) toolkit · id `ooa\.excel\/open_workbook` · 1 input \(1 required\), no outputs\n\n<\/div>/);
@@ -125,7 +131,7 @@ test('generate: no screenshots folder at all still builds every page; no dates w
   const plat = fakePlatform();
   const out = mkdtempSync(join(tmpdir(), 'ooa-docs-'));
   try {
-    const r = generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out, numbersFile: join(out, 'numbers.json'), shotsDir: join(plat, 'no-shots'), shotMap: join(plat, 'no-map.json') });
+    const r = generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out, numbersFile: join(out, 'numbers.json'), shotsDir: join(plat, 'no-shots'), shotMap: join(plat, 'no-map.json'), categoriesFile: join(plat, 'none') });
     assert.equal(r.shots.length, 0);
     assert.equal(r.lastUpdate, false);
     assert.equal(JSON.parse(readFileSync(join(out, 'help-keys.json'), 'utf8')).lastUpdate, false);
@@ -145,7 +151,7 @@ test('generate: error references, prev/next within the area, and the three list 
     writeFileSync(join(plat, 'docs/reference/error-codes.md'), '3 codes in 2 areas.\n\n## AAA\n\n| Code | What it means | What to do | Where |\n|---|---|---|---|\n'
       + '| `AAA.ONE` | First | Fix. | cli |\n\n## RUN\n\n| Code | What it means | What to do | Where |\n|---|---|---|---|\n'
       + '| `RUN.INPUT_MISSING` | Missing | Give it. | runner |\n| `RUN.BAD` | Bad | Fix. | runner |\n');
-    const r = generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out, numbersFile, shotsDir: join(plat, 'x'), shotMap: join(plat, 'x.json') });
+    const r = generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out, numbersFile, shotsDir: join(plat, 'x'), shotMap: join(plat, 'x.json'), categoriesFile: join(plat, 'none') });
     assert.deepEqual(r.newNumbers, ['E-0008-001 AAA.ONE', 'E-0007-005 RUN.BAD']);
     const numbers = JSON.parse(readFileSync(numbersFile, 'utf8'));
     assert.equal(numbers.areas.RUN.codes['RUN.INPUT_MISSING'], 4, 'a number given before never changes');
@@ -175,4 +181,39 @@ test('generate: error references, prev/next within the area, and the three list 
     assert.ok(pages.rows.some((x) => x.title === 'Agent Activity' && x.section === 'Run' && x.to === '/9.9.9/pages/activity'));
     assert.ok(existsSync(join(out, 'commands/index.mdx')) && existsSync(join(out, 'pages/index.mdx')));
   } finally { rmSync(plat, { recursive: true, force: true }); rmSync(out, { recursive: true, force: true }); }
+});
+
+test('categories: a page per category and per learning path; missing pages and headings are left out with a warning', () => {
+  const plat = fakePlatform();
+  const out = mkdtempSync(join(tmpdir(), 'ooa-docs-'));
+  const cats = join(plat, 'cats.json');
+  const mod = (id, links, who = ['builder'], hosting = 'both') => ({ id, title: id, who, hosting, what: 'What `ooa run` does.', steps: ['One'], links });
+  writeFileSync(cats, JSON.stringify({
+    roles: [{ key: 'builder', label: 'Builder', text: 'You build' }], hosting: [{ key: 'installed', label: 'On our servers', text: '' }],
+    categories: [{ key: 'build', title: 'Build', icon: 'blocks', color: 'blue', line: 'Make agents.', modules: [
+      mod('start', [{ to: 'user-guide/getting-started#agent-activity-at-a-glance', label: 'Glance' }, { to: 'user-guide/getting-started#no-such', label: 'Gone heading' }, { to: 'nowhere', label: 'Gone page' }]),
+      mod('cli', [{ to: 'reference/cli', label: 'CLI' }], ['builder'], 'installed')] }],
+    paths: { builder: ['cli', 'start'] },
+  }));
+  try {
+    const r = generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out, numbersFile: join(out, 'numbers.json'), categoriesFile: cats });
+    const page = readFileSync(join(out, 'build/index.mdx'), 'utf8');
+    assert.match(page, /^slug: "\/build"$/m);
+    assert.match(page, /<CategoryPage data=/);
+    assert.match(page, /"to":"\/9\.9\.9\/user-guide\/getting-started#agent-activity-at-a-glance"/);
+    assert.match(page, /"to":"\/9\.9\.9\/user-guide\/getting-started","label":"Gone heading"/);
+    assert.doesNotMatch(page, /Gone page/);
+    assert.ok(r.warnings.some((w) => /start links to nowhere/.test(w)));
+    assert.ok(r.warnings.some((w) => /has no heading #no-such/.test(w)));
+    const path = readFileSync(join(out, 'paths/builder.mdx'), 'utf8');
+    assert.match(path, /"steps":\[\{"id":"cli"[\s\S]*"id":"start"/);
+    const meta = JSON.parse(readFileSync(join(out, 'categories.generated.json'), 'utf8'));
+    assert.deepEqual(meta.categories[0].modules.map((m) => m.to), ['/9.9.9/build#start', '/9.9.9/build#cli']);
+    assert.match(readFileSync(join(out, 'index.mdx'), 'utf8'), /"categories":\[\{"key":"build","title":"Build"/);
+    writeFileSync(cats, JSON.stringify({ roles: [], hosting: [], categories: [{ key: 'x', title: 'X', modules: [mod('a', [])] }], paths: {} }));
+    assert.throws(() => generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out, numbersFile: join(out, 'numbers.json'), categoriesFile: cats }), /names the role builder/);
+  } finally {
+    rmSync(plat, { recursive: true, force: true });
+    rmSync(out, { recursive: true, force: true });
+  }
 });

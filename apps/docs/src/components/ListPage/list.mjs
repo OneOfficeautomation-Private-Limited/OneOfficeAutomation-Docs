@@ -58,7 +58,7 @@ export function applyList(rows, state, { searchIn = [], filters = [], sorts = {}
 
 /** The page numbers to show: first, last, and the ones around the current page; 0 marks a gap. */
 export function pageWindow(page, pages) {
-  const set = [...new Set([1, pages, page - 1, page, page + 1].filter((n) => n >= 1 && n <= pages))].sort((a, b) => a - b);
+  const set = Array.from(new Set([1, pages, page - 1, page, page + 1].filter((n) => n >= 1 && n <= pages))).sort((a, b) => a - b);
   const out = [];
   let last = 0;
   for (const n of set) { if (n - last > 1) out.push(0); out.push(n); last = n; }

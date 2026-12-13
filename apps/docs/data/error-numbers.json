@@ -1779,7 +1779,8 @@
         "RELEASE.BAD_SIGNATURE": 2,
         "RELEASE.EMPTY": 3,
         "RELEASE.PAGE_FETCH": 4,
-        "RELEASE.SIGN_FAILED": 5
+        "RELEASE.SIGN_FAILED": 5,
+        "RELEASE.BAD_RULE": 6
       }
     },
     "REPO": {

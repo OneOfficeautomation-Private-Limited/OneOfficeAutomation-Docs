@@ -8,6 +8,7 @@ dist/
 apps/docs/docs/
 apps/docs/sidebars.generated.json
 apps/docs/help-keys.json
+apps/docs/categories.generated.json
 apps/docs/.docusaurus/
 
 apps/docs/static/brand/
