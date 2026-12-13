@@ -22,7 +22,7 @@ export default function CategoryPage({ data }) {
   return (
     <div className={`dp-page dp-${c.color}`}>
       <header className="dp-head">
-        <span className="dp-icon dp-icon--lg"><CatIcon name={c.icon} /></span>
+        <span className="dp-icon dp-icon--sm"><CatIcon name={c.icon} /></span>
         <div className="dp-head__text">
           <h1>{c.title}</h1>
           <p className="dp-lead">{c.line}</p>

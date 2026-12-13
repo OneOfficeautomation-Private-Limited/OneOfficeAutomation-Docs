@@ -355,39 +355,6 @@ function writeErrors(errors, out, ctx) {
 }
 
 // ---------- home and sidebars ----------
-/** The home page's tiles: [address without version, title, line, icon]. Only pages that exist get a tile. */
-/** The home page's Reference row (the categories come from data/categories.json): [address without version, title, line,
- *  icon]. Only pages that exist get a tile. */
-export const HOME_TILES = [
-  ['commands', 'Agent commands', 'Every step agents can use, by toolkit, with its inputs and outputs ({commands}).', 'blocks'],
-  ['errors', 'Error codes', 'What each error code means and what to do ({errors}).', 'alert'],
-  ['pages', 'Product pages', 'One page for each screen, dialog and setting of the product ({ui}).', 'studio'],
-  ['release-notes', "What's new", 'Release notes: what changed in each version.', 'spark'],
-];
-/** Popular topics: [chapter address, heading words, label]. Only headings that exist are listed. */
-export const POPULAR = [
-  ['user-guide/studio-basics', 'create an agent', 'Create an agent'],
-  ['user-guide/studio-building-agents', 'variables', 'Work with variables'],
-  ['user-guide/studio-running-and-debugging', 'debug with breakpoints', 'Debug with breakpoints'],
-  ['user-guide/operators-guide', 'schedules', 'Schedule agents'],
-  ['user-guide/operators-guide', 'triggers', 'Start agents with triggers'],
-  ['user-guide/operators-guide', 'work queues', 'Work queues'],
-  ['user-guide/runner-guide', 'register a runner', 'Register a runner'],
-  ['user-guide/administrators-guide', 'users', 'Add and change users'],
-  ['user-guide/administrators-guide', 'credential vault', 'Credential vault'],
-  ['user-guide/publishing-to-command-center', 'check in an agent', 'Check in an agent'],
-  ['user-guide/web-and-desktop-automation', 'capture a web element', 'Capture a web element'],
-  ['user-guide/working-with-office-files-email-and-documents', 'send an email', 'Send an email'],
-];
-/** Reading paths by role (shown beside the hero when there is no screenshot yet). */
-export const ROLES = [
-  ['user-guide/studio-basics', 'Builder', 'You make agents'],
-  ['user-guide/business-users', 'Business user', 'You use agents and tasks in your daily work'],
-  ['user-guide/operators-guide', 'Operator', 'You run, schedule and watch agents'],
-  ['user-guide/administrators-guide', 'Administrator', 'You set One CommandCenter up and keep it safe'],
-  ['user-guide/runner-guide', 'Runner owner', 'You look after the computers that run agents'],
-];
-
 /** Addresses (no version) of every page in the output folder. */
 function pageUrls(out) {
   const urls = new Set();
@@ -401,27 +368,18 @@ function pageUrls(out) {
   return urls;
 }
 
-/** What the home page shows (src/components/DocsHome), from what was generated. */
-export function homeData({ version, counts, urls, headings, shotsDir, categories = null }) {
-  const at = (u) => `/${version}/${u}`.replace(/\/$/, '/');
-  const fill = (t) => t.replace(/\{(\w+)\}/g, (_, k) => String(counts[k] ?? ''));
-  const tiles = HOME_TILES.filter(([u]) => urls.has(u)).map(([u, title, text, icon]) => ({ to: at(u), title, text: fill(text), icon }));
-  const popular = [];
-  for (const [u, words, label] of POPULAR) {
-    const h = headings.find((x) => urlOfOut(x.outRel) === u && headingWords(x.text) === words);
-    if (h) popular.push({ to: `${at(u)}#${h.id}`, label, page: h.page });
-  }
-  const roles = ROLES.filter(([u]) => urls.has(u)).map(([u, title, text]) => ({ to: at(u), title, text }));
-  const shot = findShot(shotsDir, 'console-overview');
+/** What the home page shows (src/components/DocsHome): the six categories with their modules and a path per role. */
+export function homeData({ version, counts, categories = null }) {
   return {
     version,
     lead: `Guides and reference for One CommandCenter, OneAgentStudio and OneRunner ${version}: how to build, run and manage agents, every command and every error code.`,
-    stats: [`${counts.guides} guides`, `${counts.ui} product pages`, `${counts.commands} commands`, `${counts.errors} error codes`],
-    hero: shot ? { src: shot.src, width: shot.width, height: shot.height, alt: 'One CommandCenter', caption: 'One CommandCenter, the web console.' } : null,
-    tiles, popular, roles,
-    // data/categories.json: the six category cards and a learning path per role
-    categories: categories ? categories.categories.map((c) => ({ key: c.key, title: c.title, line: c.line, icon: c.icon, color: c.color, to: c.to, count: c.modules.length })) : [],
-    paths: categories ? categories.roles.map((r) => ({ label: r.label, text: r.text, to: r.to })) : [],
+    stats: [`${counts.guides} guides`, `${counts.ui} product pages`, `${counts.commands} agent commands`, `${counts.errors} error codes`],
+    // data/categories.json: each category with its modules in order, and a learning path per role
+    categories: categories ? categories.categories.map((c) => ({
+      key: c.key, title: c.title, line: c.line, icon: c.icon, color: c.color, to: c.to,
+      modules: c.modules.map((m) => ({ title: m.title, to: m.to })),
+    })) : [],
+    paths: categories ? categories.roles.map((r) => ({ label: r.label, text: r.text, to: r.to, count: r.count })) : [],
   };
 }
 
@@ -532,7 +490,7 @@ export function writeCategories(out, file, headings, ctx) {
     }),
   }));
   const byId = new Map(cats.flatMap((c) => c.modules.map((m) => [m.id, { ...m, category: c.title, categoryKey: c.key, color: c.color, icon: c.icon }])));
-  const roles = cfg.roles.map((r) => ({ ...r, to: at(`paths/${r.key}`) }));
+  const roles = cfg.roles.map((r) => ({ ...r, to: at(`paths/${r.key}`), count: (cfg.paths[r.key] ?? []).length }));
   const common = { roles: cfg.roles, hosting: cfg.hosting };
   cats.forEach((c, i) => {
     const next = cats[(i + 1) % cats.length];
@@ -586,7 +544,7 @@ export function generate({ platformDir, out = join(APP, 'docs'), ref = 'master',
   // the home page last, so its tiles only point at pages that exist (a hand-written content/index.md replaces it)
   if (!existsSync(join(out, 'index.md'))) {
     const counts = { guides: guides.files.length, ui: uiKeys.size, commands: commands.length, errors: errors.length };
-    writeHome(out, homeData({ version, counts, urls: pageUrls(out), headings: guides.headings, shotsDir, categories }), lastUpdate(ctx.dates, 'docs'));
+    writeHome(out, homeData({ version, counts, categories }), lastUpdate(ctx.dates, 'docs'));
   }
 
   const helpKeys = [...uiKeys.keys(), ...commands.map((c) => commandKey(c.id)), ...errors.map((e) => `error:${e.code}`)];
