@@ -1,4 +1,4 @@
-# Licence-based downloads: handover and support notes (13 Dec 2026)
+# Licence-based downloads and licence requests: handover and support notes (13 Dec 2026)
 
 A signed-in person can download only the installation files their licences cover. Staff and the downloads portal's
 admins can download everything. Scripts use a download key. This page says how it fits together, how to switch it
@@ -58,10 +58,41 @@ A change in Licenses (a new contact, a new licence, a revoked key) is seen by th
 - The sign-in service's log: `pm2 logs ooa-sso-downloads`.
 - Admins of the downloads portal see the counts on the page itself (from the log).
 
-## 5. Still open
+## 5. Asking for a licence: the Create a licence wizard
 
-- Releases 0.1.0 and 0.1.1 still have their installers on the public GitHub release. Removing those assets closes
-  the last public copy. Do it only once the server has them (the deploy copies the files of the releases the site
-  shows when `DOWNLOADS_LICENSED=on`), and
-  only with the owner's OK.
-- The public releases page on GitHub Pages (`ooa release page`) lists only the manifest and the SBOM of new releases.
+Licences themselves are asked for, approved and delivered in Licenses (module `creation`, Licenses #11 and #12;
+contract in `apps/licenses/src/modules/creation/contract.md`).
+
+- **Where:** the left menu Licences → **Create a licence** (`/create`), a home page tile, the **Create a licence**
+  button on the requests list, and **Renew or change** on a licence's page (fills in the customer, the type and the
+  licence it replaces).
+- **Who:** anyone with `requests.raise`: staff, partners (for their customers) and the customer's own contacts. Only
+  the customers the person may ask for are listed.
+- **Steps:** customer, what you need (new, renewal, more seats, trial extension, edition change), edition, seats,
+  dates (length or an end date, grace days, install id), review. Each step has an "About this step" panel and the
+  whole journey with "You are here". Nothing is sent before the last step; unfinished wizards are kept 30 days.
+- **After sending:** the progress page `/create/track/<ref>` shows Sent, Approved, Signed, Downloaded and refreshes
+  itself. A licence manager approves (two different people for the types in `requests.two_person_types`). The vendor
+  signs on the PC with `ooa license sync --portal https://licenses.oneofficeautomation.com`; the vendor key never
+  goes to the server. The `.lic` file and its SHA-256 are then on the progress page and the licence page.
+- **Support:** "no customer you may create a licence for" means the person's e-mail is not a contact of any
+  active customer (or, for a partner, no active customer has their partner code). A request stuck at Approved is waiting for the
+  next `ooa license sync` on the vendor PC.
+
+## 6. Releases and the version (13 Dec 2026)
+
+- The Customer-Build repository has no releases now: v0.1.0 and v0.1.1 were deleted on 13 Dec, so the downloads site
+  shows "No releases are published yet." Its GitHub Pages address forwards to the downloads site (Customer-Build #2);
+  the first publish replaces that page with the releases list.
+- Platform `master` carries `1.0.0-dev` between releases. The release script refuses a development version: set
+  `1.0.0` in `platform/build.gradle.kts`, commit, publish from the vendor PC, then set `1.1.0-dev`.
+- 1.0.0 is published by the owner once development is done. Do steps 2 to 5 of section 2 before it, so its installers
+  go only to the server.
+
+## 7. Still open
+
+- The owner's switches in section 2 (the service key, the `DL_*` lines, `DOWNLOADS_LICENSED=on`, `OOA_DOWNLOADS_SSH`)
+  and the optional `release.downloaded` webhook.
+- E-mail on a new release: needs the owner's choice of mail service.
+- After 1.0: the release history on the downloads site (latest only until then) and the items marked "after 1.0" in
+  the downloads change list.
