@@ -27,7 +27,7 @@ export function usePrefs() {
     role: p.role, hosting: p.hosting, done,
     setRole: (v) => store('role', v),
     setHosting: (v) => store('hosting', v),
-    toggleDone: (id) => { const d = new Set(done); if (d.has(id)) d.delete(id); else d.add(id); store('done', [...d].join(',')); },
+    toggleDone: (id) => { const d = new Set(done); if (d.has(id)) d.delete(id); else d.add(id); store('done', Array.from(d).join(',')); },
   };
 }
 

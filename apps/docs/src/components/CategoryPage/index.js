@@ -4,11 +4,15 @@
 // src/custom.css keep only the modules).
 import React, { useState } from 'react';
 import Link from '@docusaurus/Link';
+import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import { CatIcon, Text, fits, usePrefs } from '@site/src/components/DocsPrefs';
 
 export default function CategoryPage({ data }) {
   const { category: c, roles, hosting, next } = data;
   const prefs = usePrefs();
+  // Module anchors are drawn here, not by Markdown headings: tell the build's link check they exist.
+  const links = useBrokenLinks();
+  c.modules.forEach((m) => links.collectAnchor(m.id));
   const [all, setAll] = useState(false);
   const label = (list, key) => list.find((x) => x.key === key)?.label ?? key;
   const chosen = Boolean(prefs.role || prefs.hosting);
@@ -26,14 +30,14 @@ export default function CategoryPage({ data }) {
         <button type="button" className="home-btn home-btn--secondary dp-print" onClick={() => window.print()}>Save as PDF</button>
       </header>
 
-      <nav aria-label={`${c.title}: modules`}>
+      {shown.length > 0 && <nav aria-label={`${c.title}: modules`}>
         <ol className="dp-chips">
           {shown.map((m, i) => <li key={m.id}><a href={`#${m.id}`}><span className="dp-n">{i + 1}</span>{m.title}</a></li>)}
         </ol>
-      </nav>
+      </nav>}
       {chosen && (
         <p className="dp-filter" role="status">
-          {all ? 'Showing every module.' : `Showing the modules for: ${choice}.`}
+          {all ? 'Showing every module.' : shown.length ? `Showing the modules for: ${choice}.` : `None of these modules is for: ${choice}.`}
           {hidden > 0 || all ? <button type="button" className="dp-link" onClick={() => setAll(!all)}>{all ? 'Show only mine' : `Show all (${hidden} more)`}</button> : null}
         </p>
       )}
