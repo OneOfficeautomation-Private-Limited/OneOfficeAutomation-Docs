@@ -120,8 +120,9 @@ test('generate: screenshots where the files are, nothing where they are not; the
     assert.match(home, /^displayed_sidebar: null$/m);
     assert.match(home, /import DocsHome from '@site\/src\/components\/DocsHome';/);
     const data = JSON.parse(home.match(/<DocsHome data=\{(.*)\} \/>/)[1]);
-    assert.deepEqual(data.tiles.map((t) => t.to), ['/9.9.9/commands', '/9.9.9/errors', '/9.9.9/pages']);
-    assert.equal(data.hero.src, '/img/shots/console-overview.png');
+    // the categories and paths only: search is in the strip, Reference in the menu
+    assert.deepEqual(Object.keys(data).sort(), ['categories', 'lead', 'paths', 'stats', 'version']);
+    assert.ok(data.stats.some((x) => /agent commands$/.test(x)));
     const cmd = readFileSync(join(out, 'commands/ooa/excel/open-workbook.md'), 'utf8');
     assert.match(cmd, /<div class="doc-summary">\n\n\*\*Command\*\* in the \[Excel\]\(index\.md\) toolkit · id `ooa\.excel\/open_workbook` · 1 input \(1 required\), no outputs\n\n<\/div>/);
   } finally { for (const d of [plat, out, shots]) rmSync(d, { recursive: true, force: true }); }
@@ -137,7 +138,7 @@ test('generate: no screenshots folder at all still builds every page; no dates w
     assert.equal(JSON.parse(readFileSync(join(out, 'help-keys.json'), 'utf8')).lastUpdate, false);
     assert.ok(!readFileSync(join(out, 'pages/activity.md'), 'utf8').includes('last_update'));
     const data = JSON.parse(readFileSync(join(out, 'index.mdx'), 'utf8').match(/<DocsHome data=\{(.*)\} \/>/)[1]);
-    assert.equal(data.hero, null);
+    assert.deepEqual(data.categories, []);
   } finally { rmSync(plat, { recursive: true, force: true }); rmSync(out, { recursive: true, force: true }); }
 });
 
@@ -210,6 +211,9 @@ test('categories: a page per category and per learning path; missing pages and h
     const meta = JSON.parse(readFileSync(join(out, 'categories.generated.json'), 'utf8'));
     assert.deepEqual(meta.categories[0].modules.map((m) => m.to), ['/9.9.9/build#start', '/9.9.9/build#cli']);
     assert.match(readFileSync(join(out, 'index.mdx'), 'utf8'), /"categories":\[\{"key":"build","title":"Build"/);
+    const home = JSON.parse(readFileSync(join(out, 'index.mdx'), 'utf8').match(/<DocsHome data=\{(.*)\} \/>/)[1]);
+    assert.deepEqual(home.categories[0].modules, [{ title: meta.categories[0].modules[0].title, to: '/9.9.9/build#start' }, { title: meta.categories[0].modules[1].title, to: '/9.9.9/build#cli' }]);
+    assert.ok(home.paths.every((p) => Number.isInteger(p.count)));
     writeFileSync(cats, JSON.stringify({ roles: [], hosting: [], categories: [{ key: 'x', title: 'X', modules: [mod('a', [])] }], paths: {} }));
     assert.throws(() => generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out, numbersFile: join(out, 'numbers.json'), categoriesFile: cats }), /names the role builder/);
   } finally {
