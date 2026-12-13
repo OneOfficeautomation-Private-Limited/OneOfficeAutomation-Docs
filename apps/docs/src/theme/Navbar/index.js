@@ -105,7 +105,7 @@ export default function Navbar() {
 
   // menus built on <details> close on a click elsewhere or Escape; Escape also leaves full screen
   useEffect(() => {
-    const pops = () => [...document.querySelectorAll('.of-rail .of-user, .of-rail .of-pop')];
+    const pops = () => Array.from(document.querySelectorAll('.of-rail .of-user, .of-rail .of-pop'));
     const onClick = (e) => { for (const d of pops()) if (d.open && !d.contains(e.target)) d.open = false; };
     const onKey = (e) => {
       if (e.key !== 'Escape') return;
