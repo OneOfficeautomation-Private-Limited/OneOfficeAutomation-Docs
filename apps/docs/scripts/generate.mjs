@@ -405,7 +405,7 @@ function pageUrls(out) {
 }
 
 /** What the home page shows (src/components/DocsHome), from what was generated. */
-export function homeData({ version, counts, urls, headings, shotsDir }) {
+export function homeData({ version, counts, urls, headings, shotsDir, categories = null }) {
   const at = (u) => `/${version}/${u}`.replace(/\/$/, '/');
   const fill = (t) => t.replace(/\{(\w+)\}/g, (_, k) => String(counts[k] ?? ''));
   const tiles = HOME_TILES.filter(([u]) => urls.has(u)).map(([u, title, text, icon]) => ({ to: at(u), title, text: fill(text), icon }));
@@ -422,6 +422,9 @@ export function homeData({ version, counts, urls, headings, shotsDir }) {
     stats: [`${counts.guides} guides`, `${counts.ui} product pages`, `${counts.commands} commands`, `${counts.errors} error codes`],
     hero: shot ? { src: shot.src, width: shot.width, height: shot.height, alt: 'One CommandCenter', caption: 'One CommandCenter, the web console.' } : null,
     tiles, popular, roles,
+    // data/categories.json: the six category cards and a learning path per role
+    categories: categories ? categories.categories.map((c) => ({ key: c.key, title: c.title, line: c.line, icon: c.icon, color: c.color, to: c.to, count: c.modules.length })) : [],
+    paths: categories ? categories.roles.map((r) => ({ label: r.label, text: r.text, to: r.to })) : [],
   };
 }
 
@@ -490,13 +493,72 @@ function sidebars(guides, groups, toolkits, areas) {
   };
 }
 
+// ---------- categories, modules and learning paths ----------
+/** A page with no sidebar, title or table of contents, drawn by one component. */
+function componentPage(out, path, fields, component, data) {
+  const md = front({ ...fields, custom_edit_url: null, hide_title: true, hide_table_of_contents: true })
+    .replace(/\n---\n\n$/, '\ndisplayed_sidebar: null\npagination_prev: null\npagination_next: null\n---\n\n')
+    + `import ${component} from '@site/src/components/${component}';\n\n<${component} data={${JSON.stringify(data)}} />\n`;
+  write(out, path, md, 'mdx');
+}
+
+/** The six categories of data/categories.json: a page each (/<key>), a learning path per role (/paths/<role>), and what
+ *  the home page and the menu show. A link to a page that was not generated is left out with a warning; one to a
+ *  heading the guide does not have keeps the page and drops the heading. */
+export function writeCategories(out, file, headings, ctx) {
+  if (!existsSync(file)) return null;
+  const cfg = JSON.parse(readFileSync(file, 'utf8'));
+  const urls = pageUrls(out);
+  const ids = new Map();
+  for (const h of headings) { const u = urlOfOut(h.outRel); if (!ids.has(u)) ids.set(u, new Set()); ids.get(u).add(h.id); }
+  const at = (p) => `/${ctx.version}/${p}`.replace(/\/$/, '');
+  const roleOf = Object.fromEntries(cfg.roles.map((r) => [r.key, r]));
+  const seen = new Set();
+  const cats = cfg.categories.map((c) => ({
+    key: c.key, title: c.title, icon: c.icon, color: c.color, line: c.line, to: at(c.key),
+    modules: c.modules.map((m) => {
+      if (seen.has(m.id)) throw new Error(`categories.json: module id ${m.id} is used twice`);
+      seen.add(m.id);
+      for (const w of m.who) if (!roleOf[w]) throw new Error(`categories.json: ${m.id} names the role ${w}, which is not in roles`);
+      const links = [];
+      for (const l of m.links) {
+        const [page, anchor] = l.to.split('#');
+        if (!urls.has(page)) { ctx.warnings.push(`categories.json: ${m.id} links to ${page}, which has no page`); continue; }
+        let to = at(page);
+        if (anchor) {
+          if (ids.has(page) && !ids.get(page).has(anchor)) ctx.warnings.push(`categories.json: ${m.id}: ${page} has no heading #${anchor}`);
+          else to += `#${anchor}`;
+        }
+        links.push({ to, label: l.label });
+      }
+      return { id: m.id, title: m.title, who: m.who, hosting: m.hosting, what: m.what, steps: m.steps, links, to: `${at(c.key)}#${m.id}` };
+    }),
+  }));
+  const byId = new Map(cats.flatMap((c) => c.modules.map((m) => [m.id, { ...m, category: c.title, categoryKey: c.key, color: c.color, icon: c.icon }])));
+  const roles = cfg.roles.map((r) => ({ ...r, to: at(`paths/${r.key}`) }));
+  const common = { roles: cfg.roles, hosting: cfg.hosting };
+  cats.forEach((c, i) => {
+    const next = cats[(i + 1) % cats.length];
+    componentPage(out, `${c.key}/index`, { title: c.title, description: c.line }, 'CategoryPage', { ...common, category: c, next: { title: next.title, to: next.to } });
+  });
+  for (const r of roles) {
+    const steps = (cfg.paths[r.key] ?? []).map((id) => {
+      if (!byId.has(id)) throw new Error(`categories.json: the ${r.key} path names ${id}, which is no module`);
+      return byId.get(id);
+    });
+    componentPage(out, `paths/${r.key}`, { title: `Learning path: ${r.label}`, description: r.text }, 'PathPage', { ...common, role: r, steps, roleList: roles });
+  }
+  return { categories: cats.map(({ modules, ...c }) => ({ ...c, modules: modules.map((m) => ({ id: m.id, title: m.title, who: m.who, hosting: m.hosting, to: m.to })) })), roles, hosting: cfg.hosting };
+}
+
 // ---------- main ----------
 /** "1.0.0-dev" -> "1.0.0"; a release version stays as it is. */
 export const releaseOf = (v) => String(v).replace(/-[0-9A-Za-z.-]+$/, '');
 
 export function generate({ platformDir, out = join(APP, 'docs'), ref = 'master', contentDir = join(APP, 'content'), metaDir = APP,
   shotsDir = join(APP, 'static', 'img', 'shots'), shotMap = join(APP, 'shots.json'),
-  numbersFile = join(APP, 'data', 'error-numbers.json'), groupsFile = join(APP, 'data', 'groups.json') }) {
+  numbersFile = join(APP, 'data', 'error-numbers.json'), groupsFile = join(APP, 'data', 'groups.json'),
+  categoriesFile = join(APP, 'data', 'categories.json') }) {
   const gradle = readFileSync(join(platformDir, 'platform', 'build.gradle.kts'), 'utf8');
   const productVersion = (gradle.match(/version = "([^"]+)"/) ?? [])[1];
   if (!productVersion) throw new Error('No version in platform/build.gradle.kts');
@@ -521,10 +583,13 @@ export function generate({ platformDir, out = join(APP, 'docs'), ref = 'master',
   ctx.refOf = numbered.refOf;
   const areas = writeErrors(errors, out, ctx);
   if (existsSync(contentDir)) cpSync(contentDir, out, { recursive: true });
+  // the categories after the hand-written pages (content/portals/...), so their links can point at them
+  const categories = writeCategories(out, categoriesFile, guides.headings, ctx);
+  writeFileSync(join(metaDir, 'categories.generated.json'), `${JSON.stringify(categories, null, 1)}\n`);
   // the home page last, so its tiles only point at pages that exist (a hand-written content/index.md replaces it)
   if (!existsSync(join(out, 'index.md'))) {
     const counts = { guides: guides.files.length, ui: uiKeys.size, commands: commands.length, errors: errors.length };
-    writeHome(out, homeData({ version, counts, urls: pageUrls(out), headings: guides.headings, shotsDir }), lastUpdate(ctx.dates, 'docs'));
+    writeHome(out, homeData({ version, counts, urls: pageUrls(out), headings: guides.headings, shotsDir, categories }), lastUpdate(ctx.dates, 'docs'));
   }
 
   const helpKeys = [...uiKeys.keys(), ...commands.map((c) => commandKey(c.id)), ...errors.map((e) => `error:${e.code}`)];
