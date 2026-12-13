@@ -22,16 +22,20 @@ function entry(label, items, extra = []) {
   return { label, to: toUrl(ids[0]), match: [...new Set([...ids.map((id) => id.split('/')[0]), ...extra])].filter((m) => m !== 'index') };
 }
 const part = (sidebar, label) => SIDEBARS[sidebar].filter((i) => i.label === label);
-// `icon` names an icon of the frame (ICON in packages/portal-frame/frame.mjs), so the folded rail still shows each entry
+// The categories (data/categories.json, resolved by scripts/generate.mjs into categories.generated.json): each with its
+// own icon (src/components/DocsPrefs) and its modules, which the menu opens under the category. `icon` on the other
+// entries names an icon of the frame (ICON in packages/portal-frame/frame.mjs), so the folded rail still shows each.
+const CATS_FILE = new URL('./categories.generated.json', import.meta.url);
+const CATS = existsSync(CATS_FILE) ? JSON.parse(readFileSync(CATS_FILE, 'utf8')) : null;
 const FRAME_TREE = [
+  ...(CATS ? [{ group: 'Categories', items: CATS.categories.map((c) => ({ label: c.title, to: c.to, match: [c.key], catIcon: c.icon, color: c.color, modules: c.modules })) }] : []),
   { group: 'Guides', items: [
     { ...entry('User guide', part('guides', 'User guide')), icon: 'book' },
-    { ...entry('Install and operate', part('guides', 'Install and operate')), icon: 'server' },
-    { ...entry('Command line', part('guides', 'Command line (ooa)')), icon: 'terminal' }] },
+    { ...entry('Install and operate', part('guides', 'Install and operate'), ['reference']), icon: 'server' }] },
   { group: 'Reference', items: [
-    { ...entry('Product pages', SIDEBARS.product), icon: 'grid' },
-    { ...entry('Commands', SIDEBARS.commands, ['commands']), icon: 'code' },
-    { ...entry('Error codes', SIDEBARS.errors, ['errors']), icon: 'alert' }] },
+    { ...entry('Agent commands', SIDEBARS.commands, ['commands']), icon: 'code' },
+    { ...entry('Error codes', SIDEBARS.errors, ['errors']), icon: 'alert' },
+    { ...entry('Product pages', SIDEBARS.product), icon: 'grid' }] },
 ];
 
 // Languages (Docusaurus i18n): English, plus every folder under i18n/ (i18n/<locale>/… holds that language's
@@ -64,7 +68,7 @@ export default {
   baseUrl: '/',
   trailingSlash: false,
   favicon: 'brand/favicon.svg',
-  customFields: { version: VERSION, frameTree: FRAME_TREE, frame: FRAME, frameWords: FRAME_WORDS },
+  customFields: { version: VERSION, frameTree: FRAME_TREE, frame: FRAME, frameWords: FRAME_WORDS, prefs: CATS ? { roles: CATS.roles, hosting: CATS.hosting } : null },
   clientModules: ['./src/latest-address.js'],
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'warn',

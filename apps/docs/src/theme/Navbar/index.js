@@ -8,6 +8,8 @@
 // portal are in More sites. Fold / full screen are kept in the ooa_rail cookie, as frame.js does, and put on
 // <html data-rail> (static/frame-rail.js sets it before the page is drawn; src/frame-docs.css has the frame's rules).
 // On phones the rail folds into a bar; its menu button opens the tree and, on a page, the page list of its part.
+// Docs only: the reader's choices (role, where One CommandCenter runs) above the tree, and the categories
+// (data/categories.json) with their modules, filtered by those choices; the current category is open.
 import React, { useEffect, useState } from 'react';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
@@ -15,6 +17,7 @@ import { useLocation } from '@docusaurus/router';
 import { useAlternatePageUtils, useNavbarSecondaryMenu } from '@docusaurus/theme-common/internal';
 import SearchBar from '@theme/SearchBar';
 import { useWords } from '@site/src/components/ListPage';
+import { CatIcon, fits, usePrefs } from '@site/src/components/DocsPrefs';
 
 const RAIL = ['open', 'folded', 'hidden'];
 const initials = (name) => String(name ?? '').trim().split(/\s+/).slice(0, 2).map((w) => w[0] ?? '').join('').toUpperCase();
@@ -80,12 +83,14 @@ function Ico({ icons, name }) {
 
 export default function Navbar() {
   const { siteConfig, i18n } = useDocusaurusContext();
-  const { version, frameTree = [], frame = {} } = siteConfig.customFields;
+  const { version, frameTree = [], frame = {}, prefs: choices = null } = siteConfig.customFields;
+  const prefs = usePrefs();
+  const [opened, setOpened] = useState({});
   const icons = frame.icons ?? {};
   const I = ({ name }) => <Ico icons={icons} name={name} />;
   const t = useWords();
   const home = `/${version}/`;
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const me = usePerson();
   const [open, setOpen] = useState(false);
   const [rail, setRail] = useRail();
@@ -165,6 +170,34 @@ export default function Navbar() {
     <Link className="of-item" to={to} title={label} aria-current={on ? 'page' : undefined}><I name={icon} /><span className="of-label">{label}</span></Link>
   );
 
+  // a category: its own icon, the number of modules that fit the reader's choices, and those modules under it (open
+  // for the current category, or when the reader opens it)
+  const category = (it) => {
+    const mods = it.modules.filter((m) => fits(m, prefs));
+    const here = current?.it === it;
+    const isOpen = opened[it.to] ?? here;
+    return (
+      <div className={`dp-cat dp-${it.color}`}>
+        <div className="dp-cat__row">
+          <Link className="of-item" to={it.to} title={it.label} aria-current={here && !hash ? 'page' : undefined}>
+            <span className="dp-cat__icon"><CatIcon name={it.catIcon} /></span><span className="of-label">{it.label}</span>
+          </Link>
+          <button type="button" className="dp-cat__toggle" aria-expanded={isOpen} aria-label={`${it.label}: ${isOpen ? 'hide' : 'show'} modules`}
+            onClick={() => setOpened({ ...opened, [it.to]: !isOpen })}>
+            <span className="dp-cat__count">{mods.length}</span><I name="caret" />
+          </button>
+        </div>
+        {isOpen && (
+          <ul className="of-list dp-cat__mods">
+            {mods.map((m) => (
+              <li key={m.id}><Link className="of-item" to={m.to} aria-current={here && hash === `#${m.id}` ? 'location' : undefined}><span className="of-label">{m.title}</span></Link></li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  };
+
   // the language menu: the site's locales (docusaurus.config.mjs i18n), each in its own name
   const locales = i18n.locales.map((code) => ({ code, label: i18n.localeConfigs[code]?.label ?? code }));
   const currentLang = locales.find((l) => l.code === i18n.currentLocale) ?? locales[0];
@@ -201,13 +234,28 @@ export default function Navbar() {
           </details>
         </div>
         <div className="of-nav" id="of-nav">
+          {choices && (
+            <div className="dp-prefs" role="group" aria-label="Show what fits you">
+              <label htmlFor="dp-role">I am</label>
+              <select id="dp-role" value={prefs.role} onChange={(e) => prefs.setRole(e.target.value)}>
+                <option value="">Anyone (every module)</option>
+                {choices.roles.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
+              </select>
+              <label htmlFor="dp-hosting">One CommandCenter</label>
+              <select id="dp-hosting" value={prefs.hosting} onChange={(e) => prefs.setHosting(e.target.value)}>
+                <option value="">Either</option>
+                {choices.hosting.map((h) => <option key={h.key} value={h.key}>{h.label}</option>)}
+              </select>
+              <span className="dp-prefs__version">Version {version}</span>
+            </div>
+          )}
           <nav className="of-tree" aria-label={t('site.docs')}>
             {item(home, t('frame.home'), 'home', isHome)}
             {frameTree.map((g) => (
               <div className="of-group" key={g.group}>
                 <div className="of-group-title" id={`of-g-${g.group.toLowerCase()}`}>{g.group}</div>
                 <ul className="of-list" aria-labelledby={`of-g-${g.group.toLowerCase()}`}>
-                  {g.items.map((it) => <li key={it.to}>{item(it.to, it.label, it.icon, current?.it === it)}</li>)}
+                  {g.items.map((it) => (it.modules ? <li key={it.to}>{category(it)}</li> : <li key={it.to}>{item(it.to, it.label, it.icon, current?.it === it)}</li>))}
                 </ul>
               </div>
             ))}

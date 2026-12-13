@@ -360,3 +360,22 @@ html:has(.dp-page) .theme-doc-breadcrumbs, html:has(.dp-page) .theme-doc-footer,
 .home-paths a:hover { border-color: var(--blue); text-decoration: none; }
 .home-paths strong { font: 600 16px var(--display); color: var(--link); }
 .home-paths span { font-size: 13px; color: var(--muted); }
+
+/* the menu (src/theme/Navbar): the reader's choices and the categories with their modules, on the frame's navy rail.
+   Contrast: #C9D3F2 on #1F2A5C 9.1:1; the select's text #17202b on white. */
+.dp-prefs { display: grid; grid-template-columns: 1fr; gap: 3px; padding: 8px 8px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--of-rail-line); font-size: 12px; }
+.dp-prefs label { font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--of-rail-head); font-size: 11px; margin-top: 4px; }
+.dp-prefs select { min-height: 32px; border-radius: 6px; border: 1px solid var(--of-rail-line); background: #fff; color: var(--of-ink); font: 13px var(--of-font); padding: 0 6px; width: 100%; }
+.dp-prefs__version { margin-top: 6px; color: var(--of-rail-text); }
+.dp-cat__row { display: flex; align-items: center; gap: 2px; }
+.dp-cat__row .of-item { flex: 1 1 auto; min-width: 0; }
+.dp-cat__icon { flex: none; width: 22px; height: 22px; border-radius: 6px; background: var(--cat-tint); color: var(--cat); display: inline-flex; align-items: center; justify-content: center; }
+.dp-cat__icon svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.dp-cat__toggle { flex: none; display: inline-flex; align-items: center; gap: 2px; min-height: 30px; padding: 0 4px; border: 0; border-radius: 6px; background: none; color: var(--of-rail-text); cursor: pointer; }
+.dp-cat__toggle:hover { background: var(--of-rail-2); color: #fff; }
+.dp-cat__toggle .of-ico { transition: transform .15s ease; transform: rotate(-90deg); }
+.dp-cat__toggle[aria-expanded="true"] .of-ico { transform: none; }
+.dp-cat__count { font-size: 11px; min-width: 18px; text-align: center; border-radius: 999px; background: var(--of-rail-2); padding: 1px 5px; }
+.dp-cat__mods { margin-top: 2px; margin-bottom: 4px; }
+.of-rail .dp-cat__mods .of-item[aria-current="location"] { background: var(--of-rail-2); color: #fff; font-weight: 600; }
+html[data-rail="folded"] .dp-prefs, html[data-rail="folded"] .dp-cat__toggle, html[data-rail="folded"] .dp-cat__mods { display: none; }

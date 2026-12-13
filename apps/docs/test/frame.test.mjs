@@ -48,7 +48,11 @@ test('the Navbar names no other portal: More sites comes from sites.mjs, words f
 test('the tree\'s icons are icons of the frame', () => {
   const config = readFileSync(join(APP, 'docusaurus.config.mjs'), 'utf8');
   const icons = [...config.matchAll(/icon: '([a-z]+)'/g)].map((m) => m[1]);
-  assert.deepEqual(icons, ['book', 'server', 'terminal', 'grid', 'code', 'alert']);
+  assert.deepEqual(icons, ['book', 'server', 'code', 'alert', 'grid']);
+  // the categories bring their own icons (src/components/DocsPrefs), one for each in data/categories.json
+  const cats = JSON.parse(readFileSync(join(APP, 'data', 'categories.json'), 'utf8')).categories;
+  const prefs = readFileSync(join(APP, 'src', 'components', 'DocsPrefs', 'index.js'), 'utf8');
+  for (const c of cats) assert.match(prefs, new RegExp(`\\b${c.icon}: <>`), c.icon);
   for (const i of [...icons, 'home', 'sites', 'globe', 'fold', 'unfold', 'full', 'unfull', 'check', 'ext']) assert.ok(ICON[i], i);
   assert.equal(SITES.length, 6);
 });
