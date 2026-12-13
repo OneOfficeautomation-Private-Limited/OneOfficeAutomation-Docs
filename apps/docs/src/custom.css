@@ -81,7 +81,7 @@ h1, h2, h3, h4 { letter-spacing: -0.015em; }
 /* ---------- the shared portal frame (src/theme/Navbar, packages/portal-frame/frame.css) ----------
    The rail on the left for the whole height, the strip (where you are, search) on top of the page, Docusaurus' page
    beside them, the frame's footer (src/theme/Footer) at the bottom. Docusaurus' own navbar is not drawn. */
-html #__docusaurus { display: grid; grid-template-columns: 252px minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; min-height: 100vh; }
+html #__docusaurus { display: grid; grid-template-columns: var(--of-rail-w, 252px) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; min-height: 100vh; }
 #__docusaurus > * { grid-column: 2; }
 #__docusaurus > .of-rail { grid-column: 1; grid-row: 1 / span 4; }
 .of-strip, .of-strip.navbar { position: sticky; top: 0; z-index: 30; background: var(--white); height: auto; min-height: 56px; padding: 0 32px; box-shadow: none; }

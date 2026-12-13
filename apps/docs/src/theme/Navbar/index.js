@@ -1,7 +1,8 @@
 // The shared portal frame (packages/portal-frame, look A, 12 Dec 2026) in place of Docusaurus' navbar: the rail with the
 // person at the top left (from the sign-in service, /_sso/me), the site's name with More sites beside it, one tree of this
-// site's own sections with an icon each (docusaurus.config.mjs, customFields.frameTree), Language, Sign out, Fold menu,
-// a round fold button on the rail's edge; and the strip above the page with where you are, the search and Full screen.
+// site's own sections with an icon each (docusaurus.config.mjs, customFields.frameTree), Language, Sign out, one round
+// fold button half way down the rail's edge, the edge itself dragged to make the menu wider or narrower (cookie
+// ooa_rail_w, as frame.js); and the strip above the page with where you are, the search and Full screen.
 // The logo and the legal links are in the page footer (src/theme/Footer).
 // Same class names, words (text/<lang>.json) and look as frame.mjs on the other portals. The only links to another
 // portal are in More sites. Fold / full screen are kept in the ooa_rail cookie, as frame.js does, and put on
@@ -51,6 +52,24 @@ function useRail() {
   return [rail, setRail];
 }
 
+/** The menu's width (px), dragged on the line between the menu and the page. Kept in ooa_rail_w for every subdomain;
+ *  static/frame-rail.js sets --of-rail-w from it before the page is drawn. */
+function useRailWidth(RAIL_WIDTH) {
+  const [width, setWidthState] = useState(RAIL_WIDTH.normal);
+  useEffect(() => {
+    const now = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--of-rail-w'), 10);
+    if (now) setWidthState(now);
+  }, []);
+  const setWidth = (w, keep) => {
+    const v = Math.max(RAIL_WIDTH.min, Math.min(RAIL_WIDTH.max, Math.round(w)));
+    setWidthState(v);
+    document.documentElement.style.setProperty('--of-rail-w', `${v}px`);
+    if (keep) remember('ooa_rail_w', v);
+    return v;
+  };
+  return [width, setWidth];
+}
+
 /** An icon of the frame (ICON in frame.mjs, passed in customFields.frame.icons). */
 function Ico({ icons, name }) {
   return (
@@ -70,6 +89,8 @@ export default function Navbar() {
   const me = usePerson();
   const [open, setOpen] = useState(false);
   const [rail, setRail] = useRail();
+  const RAIL_WIDTH = frame.railWidth ?? { min: 180, max: 400, normal: 252, fold: 120 };
+  const [width, setWidth] = useRailWidth(RAIL_WIDTH);
   const secondary = useNavbarSecondaryMenu();
   const { createUrl } = useAlternatePageUtils();
   useEffect(() => { setOpen(false); }, [pathname]);
@@ -94,6 +115,47 @@ export default function Navbar() {
   }, []);
   const toggle = (want) => setRail(rail === want ? 'open' : want);
 
+  // the line between the menu and the page: drag to resize, far left to fold (and out again to open), double-click for
+  // the normal width, arrow keys 16 px, Enter folds or opens; as frame.js does on the other portals
+  const drag = React.useRef(null);
+  const showRail = (state) => document.documentElement.setAttribute('data-rail', state);
+  const onPointerDown = (e) => {
+    if (e.button !== 0) return;
+    drag.current = { moved: false, state: rail, width };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    document.documentElement.classList.add('of-resizing');
+    e.preventDefault();
+  };
+  const onPointerMove = (e) => {
+    const d = drag.current;
+    if (!d) return;
+    d.moved = true;
+    const x = e.clientX - e.currentTarget.parentElement.getBoundingClientRect().left;
+    if (x < RAIL_WIDTH.fold) { d.state = 'folded'; showRail('folded'); return; }
+    d.state = 'open'; showRail('open');
+    d.width = setWidth(x, false);
+  };
+  const onPointerUp = () => {
+    const d = drag.current;
+    drag.current = null;
+    document.documentElement.classList.remove('of-resizing');
+    if (!d || !d.moved) return;
+    setRail(d.state);
+    if (d.state === 'open') setWidth(d.width, true);
+  };
+  const onKeyDown = (e) => {
+    const k = e.key;
+    if (k === 'Enter' || k === ' ') { e.preventDefault(); toggle('folded'); return; }
+    let step = k === 'ArrowRight' ? 16 : k === 'ArrowLeft' ? -16 : 0;
+    if (k === 'Home') step = RAIL_WIDTH.min - width;
+    if (k === 'End') step = RAIL_WIDTH.max - width;
+    if (!step) return;
+    e.preventDefault();
+    if (rail === 'folded') { if (step > 0) setRail('open'); return; }
+    if (k === 'ArrowLeft' && width <= RAIL_WIDTH.min) { setRail('folded'); return; }
+    setWidth(width + step, true);
+  };
+
   // the part of the site the page is in: the first path part after the version
   const first = pathname.startsWith(home) ? pathname.slice(home.length).split('/')[0] : '';
   const isHome = pathname === home || pathname === home.slice(0, -1);
@@ -109,7 +171,7 @@ export default function Navbar() {
 
   return (
     <>
-      <aside className="of-rail" aria-label={t('site.docs')} data-open={open ? '' : undefined}>
+      <aside className="of-rail" id="of-rail" aria-label={t('site.docs')} data-open={open ? '' : undefined}>
         <div className="of-top">
           <details className="of-user">
             <summary aria-label={t('frame.account')}>
@@ -164,13 +226,14 @@ export default function Navbar() {
               </div>
             </details>
             <a className="of-item" href="/_sso/signout" title={t('frame.signOut')}><I name="out" /><span className="of-label">{t('frame.signOut')}</span></a>
-            <button type="button" className="of-item of-fold" aria-pressed={rail === 'folded'} title={t('frame.fold')} onClick={() => toggle('folded')}>
-              <I name="fold" /><span className="of-label">{rail === 'folded' ? t('frame.unfold') : t('frame.fold')}</span>
-            </button>
           </div>
         </div>
         <button type="button" className="of-edge" aria-pressed={rail === 'folded'} aria-label={rail === 'folded' ? t('frame.unfold') : t('frame.fold')}
           title={rail === 'folded' ? t('frame.unfold') : t('frame.fold')} onClick={() => toggle('folded')}><I name="chevL" /></button>
+        <div className="of-resize" role="separator" aria-orientation="vertical" tabIndex={0} aria-controls="of-rail" aria-valuemin={RAIL_WIDTH.min}
+          aria-valuemax={RAIL_WIDTH.max} aria-valuenow={width} aria-label={t('frame.resize')} title={t('frame.resizeTip')}
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
+          onDoubleClick={() => { setWidth(RAIL_WIDTH.normal, true); if (rail !== 'open') setRail('open'); }} onKeyDown={onKeyDown} />
       </aside>
       {/* "navbar" too: Docusaurus measures the element with that class to keep headings clear of the sticky top */}
       <div className="of-strip navbar">
