@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { commandKey, helpPath } from '../scripts/lib/helpkeys.mjs';
 import { headingId, mdText, rewriteLinks } from '../scripts/generate.mjs';
-import { generate } from '../scripts/generate.mjs';
+import { generate, releaseOf } from '../scripts/generate.mjs';
 import { pngHeader } from './helpers/png.mjs';
 
 test('help addresses match the product (cases from platform/ui/src/shell/helpCatalogue.test.ts)', () => {
@@ -16,6 +16,12 @@ test('help addresses match the product (cases from platform/ui/src/shell/helpCat
   assert.equal(helpPath(commandKey('ooa.active_directory/add_to_group')), 'commands/ooa/active-directory/add-to-group');
   assert.equal(helpPath('docs:overview'), 'docss/overview');
   assert.equal(helpPath('item:TaskBot'), 'items/taskbot');
+});
+
+test('a development version is published as its release', () => {
+  assert.equal(releaseOf('1.0.0-dev'), '1.0.0');
+  assert.equal(releaseOf('1.1.0-rc.1'), '1.1.0');
+  assert.equal(releaseOf('1.0.0'), '1.0.0');
 });
 
 test('text is safe for Markdown', () => {

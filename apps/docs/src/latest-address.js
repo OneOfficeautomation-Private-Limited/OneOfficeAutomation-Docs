@@ -10,3 +10,11 @@ if (typeof window !== 'undefined' && version) {
     window.history.replaceState(window.history.state, '', `/${version}${pathname.slice('/latest'.length)}${search}${hash}`);
   }
 }
+
+// Another version's address (/0.2.0/pages/licenses, or a development build's /1.0.0-dev/...): this site holds one
+// version, so nginx answers with the 404 page; open the same page in this version instead of "Page not found".
+const OTHER = /^\/(\d+\.\d+\.\d+(?:[-.][0-9A-Za-z.-]+)?)(\/.*)?$/;
+if (typeof window !== 'undefined' && version) {
+  const m = window.location.pathname.match(OTHER);
+  if (m && m[1] !== version) window.location.replace(`/latest${m[2] ?? '/'}${window.location.search}${window.location.hash}`);
+}

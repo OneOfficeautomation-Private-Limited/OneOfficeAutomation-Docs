@@ -491,12 +491,19 @@ function sidebars(guides, groups, toolkits, areas) {
 }
 
 // ---------- main ----------
+/** "1.0.0-dev" -> "1.0.0"; a release version stays as it is. */
+export const releaseOf = (v) => String(v).replace(/-[0-9A-Za-z.-]+$/, '');
+
 export function generate({ platformDir, out = join(APP, 'docs'), ref = 'master', contentDir = join(APP, 'content'), metaDir = APP,
   shotsDir = join(APP, 'static', 'img', 'shots'), shotMap = join(APP, 'shots.json'),
   numbersFile = join(APP, 'data', 'error-numbers.json'), groupsFile = join(APP, 'data', 'groups.json') }) {
   const gradle = readFileSync(join(platformDir, 'platform', 'build.gradle.kts'), 'utf8');
-  const version = (gradle.match(/version = "([^"]+)"/) ?? [])[1];
-  if (!version) throw new Error('No version in platform/build.gradle.kts');
+  const productVersion = (gradle.match(/version = "([^"]+)"/) ?? [])[1];
+  if (!productVersion) throw new Error('No version in platform/build.gradle.kts');
+  // a development version (1.0.0-dev) is published as its release (1.0.0): the address customers will use from the
+  // release on is the one the site already has; a dev build's Help links (/1.0.0-dev/...) are sent on by
+  // src/latest-address.js
+  const version = releaseOf(productVersion);
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
 
@@ -530,7 +537,7 @@ export function generate({ platformDir, out = join(APP, 'docs'), ref = 'master',
   writeFileSync(join(metaDir, 'sidebars.generated.json'), `${JSON.stringify(sidebars(guides, groups, toolkits, areas), null, 1)}\n`);
   // lastUpdate: every page has its "Last updated" date in its front matter (docusaurus.config.mjs shows dates only then)
   writeFileSync(join(metaDir, 'help-keys.json'), `${JSON.stringify({ version, ref, lastUpdate: ctx.dates.known, keys: Object.fromEntries([...paths].map(([p, k]) => [k, p])) }, null, 1)}\n`);
-  return { version, newNumbers: numbered.added, guides: guides.files.length, ui: uiKeys.size, commands: commands.length, errors: errors.length, keys: paths.size, shots: ctx.placed, warnings: ctx.warnings, lastUpdate: ctx.dates.known };
+  return { version, productVersion, newNumbers: numbered.added, guides: guides.files.length, ui: uiKeys.size, commands: commands.length, errors: errors.length, keys: paths.size, shots: ctx.placed, warnings: ctx.warnings, lastUpdate: ctx.dates.known };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -539,7 +546,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const platformDir = opt('platform') ?? process.env.OOA_PLATFORM_DIR;
   if (!platformDir) { console.error('Usage: node scripts/generate.mjs --platform <Platform checkout> [--ref <tag>] [--out docs]'); process.exit(2); }
   const r = generate({ platformDir: resolve(platformDir), ref: opt('ref') ?? 'master', out: opt('out') ? resolve(opt('out')) : undefined });
-  console.log(`Docs ${r.version}: ${r.guides} guides, ${r.ui} product pages, ${r.commands} commands, ${r.errors} error codes (${r.keys} help addresses).`);
+  console.log(`Docs ${r.version}${r.productVersion !== r.version ? ` (product ${r.productVersion})` : ''}: ${r.guides} guides, ${r.ui} product pages, ${r.commands} commands, ${r.errors} error codes (${r.keys} help addresses).`);
   console.log(`Screenshots placed: ${r.shots.length}. Last updated dates: ${r.lastUpdate ? 'yes' : 'no (the Platform checkout has no history)'}.`);
   if (r.newNumbers.length) console.log(`New error numbers (commit apps/docs/data/error-numbers.json): ${r.newNumbers.length}, for example ${r.newNumbers.slice(0, 3).join(', ')}.`);
   for (const w of r.warnings) console.warn(`Warning: ${w}`);
