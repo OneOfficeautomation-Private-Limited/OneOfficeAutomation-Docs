@@ -81,6 +81,9 @@ function Ico({ icons, name }) {
   );
 }
 
+// a long first word ("OneOfficeAutomation Portals") may break after "OneOffice" when the menu is narrow
+const breakable = (label) => label.split(/(?<=OneOffice)(?=Automation)/).flatMap((part, i) => (i ? [<wbr key={i} />, part] : [part]));
+
 export default function Navbar() {
   const { siteConfig, i18n } = useDocusaurusContext();
   const { version, frameTree = [], frame = {}, prefs: choices = null } = siteConfig.customFields;
@@ -180,7 +183,7 @@ export default function Navbar() {
       <div className={`dp-cat dp-${it.color}`}>
         <div className="dp-cat__row">
           <Link className="of-item" to={it.to} title={it.label} aria-current={here && !hash ? 'page' : undefined}>
-            <span className="dp-cat__icon"><CatIcon name={it.catIcon} /></span><span className="of-label">{it.label}</span>
+            <span className="dp-cat__icon"><CatIcon name={it.catIcon} /></span><span className="of-label">{breakable(it.label)}</span>
           </Link>
           <button type="button" className="dp-cat__toggle" aria-expanded={isOpen} aria-label={`${it.label}: ${isOpen ? 'hide' : 'show'} modules`}
             onClick={() => setOpened({ ...opened, [it.to]: !isOpen })}>
