@@ -1,5 +1,6 @@
 // The shared frame on the docs site (src/theme/Navbar, docusaurus.config.mjs, scripts/sync-brand.mjs) and, after
-// `npm run build`, in the built pages (dist/, or DOCS_DIST): More sites is the only place that links to another portal.
+// `npm run build`, in the built pages (dist/, or DOCS_DIST): in the frame, More sites is the only place that links to
+// another portal (a page's own text may: the portal guides).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -71,14 +72,17 @@ function htmlFiles(dir, out = [], limit = 400) {
 const version = () => readdirSync(DIST).find((d) => /^\d+\.\d+/.test(d));
 const page = (p) => readFileSync(join(DIST, version(), `${p}.html`), 'utf8');
 
-test('built pages: links to other portals only in More sites; every page has the frame', { skip: !built && 'not built (npm run build)' }, () => {
+test('built pages: in the frame, links to other portals only in More sites; every page has the frame', { skip: !built && 'not built (npm run build)' }, () => {
   const files = htmlFiles(join(DIST, version()));
   assert.ok(files.length > 50);
   for (const f of files) {
     const h = readFileSync(f, 'utf8');
     assert.match(h, /class="of-pop of-sites"/, f);
     const sites = h.match(/<details class="of-pop of-sites">[\s\S]*?<\/details>/)[0];
-    assert.deepEqual((h.replace(sites, '').match(PORTAL) ?? []), [], f);
+    // the page's own text may name a portal (the OneOfficeAutomation Portals guides, the licence steps); the menu, the
+    // strip and the footer link to one only through More sites
+    const frame = h.replace(sites, '').replace(/<main[\s\S]*<\/main>/, '');
+    assert.deepEqual((frame.match(PORTAL) ?? []), [], f);
     assert.equal((sites.match(/role="menuitem"/g) ?? []).length, 7, f);
     assert.match(h, /<script src="\/frame-rail\.js"><\/script>/, f);
   }
