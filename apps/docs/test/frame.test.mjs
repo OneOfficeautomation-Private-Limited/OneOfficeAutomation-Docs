@@ -24,6 +24,10 @@ test('fold and full screen: the frame\'s own rules, on html[data-rail]', () => {
   assert.match(rail, /ooa_rail=\(open\|folded\|hidden\)/);
   const custom = readFileSync(join(APP, 'src', 'custom.css'), 'utf8');
   assert.match(custom, /html\[data-rail="folded"\] #__docusaurus \{ grid-template-columns: 60px/);
+  // the menu's width: dragged, kept in ooa_rail_w, set before the page is drawn
+  assert.match(custom, /html #__docusaurus \{ display: grid; grid-template-columns: var\(--of-rail-w, 252px\)/);
+  assert.match(rail, /ooa_rail_w=/);
+  assert.match(rail, /--of-rail-w/);
   assert.match(custom, /html\[data-rail="hidden"\] #__docusaurus \{ grid-template-columns: minmax\(0, 1fr\); \}/);
 });
 
@@ -32,7 +36,9 @@ test('the Navbar names no other portal: More sites comes from sites.mjs, words f
   assert.deepEqual(src.match(PORTAL) ?? [], []);
   for (const u of src.match(/https?:\/\/[^'"`\s)]+/g) ?? []) assert.match(u, /^https:\/\/oneofficeautomation\.com\/(privacy|terms|account)$/, u);
   assert.match(src, /frame\.sites/);
-  for (const cls of ['of-portal-row', 'of-pop of-sites', 'of-pop of-lang', 'of-item of-fold', 'of-full-label', 'of-edge', 'of-show-menu', 'of-label']) assert.ok(src.includes(cls), cls);
+  for (const cls of ['of-portal-row', 'of-pop of-sites', 'of-pop of-lang', 'of-full-label', 'of-edge', 'of-resize', 'of-show-menu', 'of-label']) assert.ok(src.includes(cls), cls);
+  assert.ok(!src.includes('of-fold'), 'one fold button, on the rail edge: no Fold menu entry at the bottom');
+  assert.match(src, /role="separator"/);
   for (const key of src.match(/t\('([a-z]+\.[A-Za-z]+)'/g) ?? []) {
     const k = key.slice(3, -1);
     assert.ok(k in JSON.parse(readFileSync(join(APP, '..', '..', 'packages', 'portal-frame', 'text', 'en.json'), 'utf8')), k);
@@ -74,14 +80,15 @@ test('built pages: links to other portals only in More sites; every page has the
   }
 });
 
-test('built pages: More sites, icons, Fold menu, Full screen, Language', { skip: !built && 'not built (npm run build)' }, () => {
+test('built pages: More sites, icons, the fold button and the resize line, Full screen, Language', { skip: !built && 'not built (npm run build)' }, () => {
   const h = page('errors');
   const sites = h.match(/<details class="of-pop of-sites">[\s\S]*?<\/details>/)[0];
   assert.match(sites, /aria-current="page"[^>]*>Docs<svg/);
   for (const s of SITES.filter((x) => x.key !== 'docs')) assert.match(sites, new RegExp(`href="${s.href.replace(/\./g, '\.')}" target="_blank" rel="noopener"`));
   assert.match(sites, /href="https:\/\/oneofficeautomation\.com\/" target="_blank"/);
   assert.match(h, /title="Error codes" aria-current="page" href="\/[^"]+\/errors"><svg[^>]*><circle cx="12" cy="12" r="9"><\/circle><path d="M12 7v6M12 16v1"><\/path><\/svg><span class="of-label">Error codes<\/span>/);
-  assert.match(h, /class="of-item of-fold" aria-pressed="false" title="Fold menu">/);
+  assert.doesNotMatch(h, /of-fold/);
+  assert.match(h, /class="of-resize" role="separator" aria-orientation="vertical" tabindex="0" aria-controls="of-rail" aria-valuemin="180" aria-valuemax="400" aria-valuenow="252" aria-label="Menu width"/);
   assert.match(h, /class="of-full" aria-pressed="false"><svg[^>]*>.*?<\/svg><span class="of-full-label">Full screen<\/span>/);
   assert.match(h, /class="of-edge" aria-pressed="false" aria-label="Fold menu"/);
   assert.match(h, /<footer class="of-footer">[\s\S]*?>Privacy<[\s\S]*?>Terms<\/a>/);

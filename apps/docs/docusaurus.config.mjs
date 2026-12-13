@@ -5,7 +5,7 @@
 // and fonts to static/brand/ and the colour tokens to src/brand-tokens.css; src/custom.css maps them onto Docusaurus.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { themes } from 'prism-react-renderer';
-import { ICON, LANGUAGES, MAIN_SITE, SITES } from '../../packages/portal-frame/frame.mjs';
+import { ICON, LANGUAGES, MAIN_SITE, RAIL_WIDTH, SITES } from '../../packages/portal-frame/frame.mjs';
 import { frameText } from '../../packages/portal-frame/text.mjs';
 
 const keys = JSON.parse(readFileSync(new URL('./help-keys.json', import.meta.url), 'utf8'));
@@ -43,6 +43,7 @@ const languageOf = (code) => LANGUAGES.find((l) => l.code === code) ?? { code, l
 // the frame for the rail and the strip (src/theme/Navbar): icons, More sites and the words, from packages/portal-frame
 const FRAME = {
   icons: ICON,
+  railWidth: RAIL_WIDTH,
   sites: SITES.map((s) => ({ key: s.key, labelKey: s.labelKey, href: s.href })),
   mainSite: { href: MAIN_SITE.href },
 };

@@ -43,8 +43,8 @@
   --ifm-pre-color: #e8ecf8;
   --ifm-hr-border-color: var(--line);
   --ifm-toc-border-color: var(--line);
-  --ifm-table-border-color: var(--line);
-  --ifm-table-head-background: var(--soft);
+  --ifm-table-border-color: var(--table-line);
+  --ifm-table-head-background: var(--table-head);
   --ifm-table-stripe-background: transparent;
   --ifm-table-cell-padding: 9px 12px;
   --ifm-navbar-height: 52px; /* the frame's strip (sticky), which the side menu and contents sit under */
@@ -81,13 +81,13 @@ h1, h2, h3, h4 { letter-spacing: -0.015em; }
 /* ---------- the shared portal frame (src/theme/Navbar, packages/portal-frame/frame.css) ----------
    The rail on the left for the whole height, the strip (where you are, search) on top of the page, Docusaurus' page
    beside them, the frame's footer (src/theme/Footer) at the bottom. Docusaurus' own navbar is not drawn. */
-html #__docusaurus { display: grid; grid-template-columns: 252px minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; min-height: 100vh; }
+html #__docusaurus { display: grid; grid-template-columns: var(--of-rail-w, 252px) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; min-height: 100vh; }
 #__docusaurus > * { grid-column: 2; }
 #__docusaurus > .of-rail { grid-column: 1; grid-row: 1 / span 4; }
-.of-strip, .of-strip.navbar { position: sticky; top: 0; z-index: 30; background: var(--white); height: auto; min-height: 56px; padding: 0 32px; box-shadow: none; }
+.of-strip, .of-strip.navbar { position: sticky; top: 0; z-index: 30; background: var(--navy); height: auto; min-height: 56px; padding: 0 32px; box-shadow: none; }
 .of-footer a { color: #174ba6; }
 .of-search-docs { margin-left: auto; }
-.of-search-docs .navbar__search-input { width: 260px; height: 32px; border: 1px solid var(--edge); border-radius: 6px; background-color: var(--white);
+.of-search-docs .navbar__search-input { width: 260px; height: 32px; border: 1px solid var(--white); border-radius: 6px; background-color: var(--white);
   color: var(--ink); font: 14px var(--text); }
 .of-search-docs .navbar__search-input::placeholder { color: var(--ink-2); opacity: 1; }
 .of-pages { display: none; }
@@ -116,7 +116,8 @@ html #__docusaurus { display: grid; grid-template-columns: 252px minmax(0, 1fr);
 .ok-in-docs .ok-title { margin-top: 2px; }
 .ok-in-docs .ok-groups { top: calc(var(--ifm-navbar-height) + 12px); }
 .ok-in-docs .ok-table { display: table; width: 100%; border: 0; border-radius: 0; font-size: 14px; }
-.ok-in-docs .ok-table th, .ok-in-docs .ok-table td { border: 0; border-bottom: 1px solid var(--line); }
+.ok-in-docs .ok-table th, .ok-in-docs .ok-table td { border: 0; border-bottom: 1px solid var(--ok-table-line); }
+.ok-in-docs .ok-table th { border-bottom-color: var(--ok-table-edge); }
 .ok-in-docs .ok-table tr { border: 0; background: none; }
 .ok-in-docs .ok-table td:last-child { min-width: 0; }
 .ok-in-docs ul { padding-left: 0; }
@@ -162,11 +163,11 @@ html[class~="docs-doc-id-pages/index"] .theme-doc-breadcrumbs { display: none; }
 div[class*="codeBlockContainer"] { box-shadow: none; border-radius: var(--r-md); }
 .markdown img { border-radius: var(--r-sm); }
 
-/* tables: lined, a header row, scroll inside their box */
-.markdown table { display: block; width: fit-content; max-width: 100%; overflow-x: auto; font-size: 14px; border: 1px solid var(--line); border-radius: var(--r-md); border-collapse: separate; border-spacing: 0; }
+/* tables: lined in light brand blue, a header row, scroll inside their box */
+.markdown table { display: block; width: fit-content; max-width: 100%; overflow-x: auto; font-size: 14px; border: 1px solid var(--table-edge); border-radius: var(--r-md); border-collapse: separate; border-spacing: 0; }
 .markdown table tr { border: 0; background: none; }
-.markdown table th, .markdown table td { border: 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-.markdown table th { text-align: left; font-weight: 600; font-size: 13px; color: var(--ink-2); background: var(--soft); white-space: nowrap; }
+.markdown table th, .markdown table td { border: 0; border-bottom: 1px solid var(--table-line); vertical-align: top; }
+.markdown table th { text-align: left; font-weight: 600; font-size: 13px; color: var(--ink-2); background: var(--table-head); border-bottom-color: var(--table-edge); white-space: nowrap; }
 .markdown table tbody tr:last-child td { border-bottom: 0; }
 .markdown table tbody tr:hover td { background: #fafbfe; }
 .markdown td code { word-break: break-word; }
