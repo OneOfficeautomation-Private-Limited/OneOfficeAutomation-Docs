@@ -52,11 +52,39 @@ SSO_CLIENT_SECRET=<from: node scripts/identity-client.mjs secret docs, in the We
 SSO_KEY=<openssl rand -hex 32, made on the server>
 SSO_PORT=3111
 SSO_DATA=/srv/portals/docs/shared/sso-sessions.json
+SSO_ADMIN_EMAILS=<owner e-mail; docs only, for /admin-notes/; empty = nobody>
 ```
 
 The registry entry on .com (admin → Portals → the portal): sign-in return address `https://<app>.oneofficeautomation.com/_sso/callback`,
 after sign-out `https://<app>.oneofficeautomation.com/_sso/signed-out`, sign-out call
 `https://<app>.oneofficeautomation.com/api/sso/backchannel-logout`. Then switch the entry on.
+
+## Owner-only notes (`/admin-notes/`, docs)
+
+A small part of the docs site for the owner alone: the credentials and keys maps (names, places and what each does;
+**never passwords or key values**, which stay in a password manager). The notes are written in a **private** repository
+(not this public one), turned into plain HTML there, and copied by its deploy to `/srv/portals/docs/admin-notes/` on
+the VPS, outside the site's release folder. This repository only holds the lock.
+
+Who gets in (`/_sso/check-admin`, every request): a person who is **Admin on docs** (admin → Portals on .com), signed in
+with **Employee sign in** (an employee account and two-step sign-in), and whose e-mail is in **`SSO_ADMIN_EMAILS`** in
+`sso.env`. Signed out: the sign-in page. Anyone else: an "Owner only" page that offers Employee sign-in. The employee
+mark is checked again every 15 minutes with .com; losing the Admin role, the employee account or the access closes the
+notes at once. Nobody gets in while `SSO_ADMIN_EMAILS` is empty, or while the sign-in service is down (nginx's check
+fails, so nothing is shown). With single sign-on off, `/admin-notes/` does not exist on the site (404). Every answer
+is `no-store`, `noindex`, and cannot be framed; there is no folder listing.
+
+Switching it on (once, as root, after this repository's change is deployed):
+
+```
+# 1. name the owner (comma-separated e-mails of oneofficeautomation.com accounts)
+echo 'SSO_ADMIN_EMAILS=<your e-mail>' >> /srv/portals/docs/shared/sso.env
+# 2. reinstall the nginx rules (makes /srv/portals/docs/admin-notes, owned by deploy, group www-data, mode 2750)
+sudo bash sso-gate.sh on docs
+```
+
+Then give your own account the Admin role on docs (admin → Portals), sign in on docs with **Employee sign in**, and open
+`https://docs.oneofficeautomation.com/admin-notes/`. The private repository's README says how notes are published.
 
 ## Switching
 

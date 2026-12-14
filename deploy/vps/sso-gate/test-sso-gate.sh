@@ -147,14 +147,19 @@ SSO_CLIENT_SECRET=test-secret
 SSO_KEY=$(openssl rand -hex 32)
 SSO_PORT=$SPORT
 SSO_DATA=$SESS
+SSO_ADMIN_EMAILS=owner@b.c
 ENVF
 # a signed-in person: a session in the session file (the service reads it at start)
 TOKEN="test-session-token-1234567890"
 KEYHASH="$(printf '%s' "$TOKEN" | sha256sum | cut -d' ' -f1)"
 NOWMS="$(($(date +%s) * 1000))"
-printf '{"sessions":{"%s":{"sub":"s1","sid":"sid1","email":"a@b.c","refresh":"v1.x.y.z","idToken":"x","nextCheck":%s,"unreachableSince":null,"at":%s,"usedAt":%s}},"logins":{},"seen":{}}' \
-  "$KEYHASH" "$((NOWMS + 3600000))" "$NOWMS" "$NOWMS" > "$SESS"
+# and the owner: Admin on the portal, employee sign-in with two steps, named in SSO_ADMIN_EMAILS (the owner-only notes)
+OTOKEN="test-owner-token-0987654321"
+OKEYHASH="$(printf '%s' "$OTOKEN" | sha256sum | cut -d' ' -f1)"
+printf '{"sessions":{"%s":{"sub":"s1","sid":"sid1","email":"a@b.c","role":"Member","refresh":"v1.x.y.z","idToken":"x","nextCheck":%s,"unreachableSince":null,"at":%s,"usedAt":%s},"%s":{"sub":"s2","sid":"sid2","email":"owner@b.c","role":"Admin","staff":true,"refresh":"v1.x.y.z","idToken":"x","nextCheck":%s,"unreachableSince":null,"at":%s,"usedAt":%s}},"logins":{},"seen":{}}' \
+  "$KEYHASH" "$((NOWMS + 3600000))" "$NOWMS" "$NOWMS" "$OKEYHASH" "$((NOWMS + 3600000))" "$NOWMS" "$NOWMS" > "$SESS"
 COOKIE="ooa_sso_$APP=$TOKEN"
+OCOOKIE="ooa_sso_$APP=$OTOKEN"
 
 FAILS=0
 H="$W/headers"; B="$W/body"
@@ -213,6 +218,35 @@ echo "==> Signed in"
 check "content page" "$(get "$PAGE" "$COOKIE")" 200 "REAL"
 check "the site's own security headers are kept" "$(get "$PAGE" "$COOKIE")" 200 "" "Content-Security-Policy"
 
+echo "==> Owner-only notes (/admin-notes/)"
+NOTES="$W/srv/$APP/admin-notes"
+check "sso-gate.sh made the notes folder" "$([ -d "$NOTES" ] && echo yes)" yes
+printf '<!doctype html><title>n</title><p>OWNERNOTE index</p>' > "$NOTES/index.html"
+printf '<!doctype html><title>n</title><p>OWNERNOTE hostinger</p>' > "$NOTES/hostinger.html"
+secret() { if grep -q OWNERNOTE "$B"; then echo "  FAIL  $1 (got $2 with a note)"; FAILS=$((FAILS + 1)); else echo "  ok    $1 ($2)"; fi; }
+check "signed out: the sign-in page" "$(get /admin-notes/)" 401 "Customer or partner sign in"
+secret "signed out gives no note" "$(get /admin-notes/hostinger.html)"
+check "signed in, not the owner: Owner only" "$(get /admin-notes/hostinger.html "$COOKIE")" 403 "Owner only"
+secret "not the owner gives no note" "$(get /admin-notes/hostinger.html "$COOKIE")"
+check "  ... and offers Employee sign-in back to the note" "$(get /admin-notes/hostinger.html "$COOKIE")" 403 "next=%2Fadmin-notes%2Fhostinger.html&amp;as=staff"
+check "  ... and still reads the rest of the site" "$(get "$PAGE" "$COOKIE")" 200 "REAL"
+check "the owner: the notes' front page" "$(get /admin-notes/ "$OCOOKIE")" 200 "OWNERNOTE index"
+check "the owner: a note" "$(get /admin-notes/hostinger.html "$OCOOKIE")" 200 "OWNERNOTE hostinger"
+check "  ... never cached" "$(get /admin-notes/hostinger.html "$OCOOKIE")" 200 "" "Cache-Control: no-store"
+check "  ... not for search engines" "$(get /admin-notes/hostinger.html "$OCOOKIE")" 200 "" "X-Robots-Tag: noindex"
+check "  ... no framing" "$(get /admin-notes/hostinger.html "$OCOOKIE")" 200 "" "X-Frame-Options: DENY"
+check "the owner: an unknown note" "$(get /admin-notes/nothing.html "$OCOOKIE")" 404
+check "the owner: no folder listing" "$(get /admin-notes/ "$OCOOKIE")" 200 "OWNERNOTE index"
+rm "$NOTES/index.html"
+check "  ... not even without an index page" "$(get /admin-notes/ "$OCOOKIE")" 403
+printf '<!doctype html><title>n</title><p>OWNERNOTE index</p>' > "$NOTES/index.html"
+code="$(get "/admin-notes/../shared/sso.env" "$OCOOKIE" --path-as-is)"
+if grep -q SSO_KEY "$B"; then echo "  FAIL  /admin-notes/../ reached the settings file"; FAILS=$((FAILS + 1)); else echo "  ok    /admin-notes/../ does not reach the settings file ($code)"; fi
+code="$(get "/admin-notes..%2Fshared%2Fsso.env" "$OCOOKIE" --path-as-is)"
+if grep -q SSO_KEY "$B"; then echo "  FAIL  /admin-notes..%2F reached the settings file"; FAILS=$((FAILS + 1)); else echo "  ok    /admin-notes..%2F does not reach the settings file ($code)"; fi
+secret "/_sso/check-admin from outside gives nothing" "$(get /_sso/check-admin "$OCOOKIE")"
+check "  ... it is internal only" "$(get /_sso/check-admin "$OCOOKIE")" 404
+
 echo "==> On again changes nothing"
 bash "$HERE/sso-gate.sh" on "$APP" >/dev/null
 check "one sign-on line in the site" "$(grep -c '; # ooa-portal-sso$' "$SITE")" 1
@@ -222,6 +256,7 @@ echo "==> Off"
 bash "$HERE/sso-gate.sh" off "$APP"
 check "no sign-on line left" "$(grep -c '; # ooa-portal-sso$' "$SITE" || true)" 0
 check "content page is public again" "$(get "$PAGE")" 200 "REAL"
+secret "the notes are not public with the sign-in off" "$(get /admin-notes/hostinger.html)"
 
 if [ "$FAILS" -gt 0 ]; then
   echo "!! $FAILS check(s) failed. nginx error log:"; tail -n 30 "$W/error.log" || true

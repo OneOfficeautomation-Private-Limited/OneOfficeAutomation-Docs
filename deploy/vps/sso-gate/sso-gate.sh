@@ -53,6 +53,7 @@ app_info() {
   INCLUDE="include $SNIP; # $MARK"
   DIR="$PORTALS/$1/sso-gate"
   ENVF="$PORTALS/$1/shared/sso.env"
+  NOTES="$PORTALS/$1/admin-notes"
   PM2NAME="ooa-sso-$1"
 }
 
@@ -153,9 +154,11 @@ sso_on() {
   [ -f "$SITE" ] || die "No nginx site $SITE."
   install_service
   echo "==> Sign-in with oneofficeautomation.com in front of $HOST"
+  # the owner-only notes folder (README.md, "Owner-only notes"): the deploy user writes it, nginx (www-data) only reads it
+  if [ "$TESTING" = 1 ]; then install -d -m 755 "$NOTES"; else install -d -o "$APPUSER" -g www-data -m 2750 "$NOTES"; fi
   install -d -m 755 "$SNIPPETS"
   { printf '# %s for %s, made by sso-gate.sh from deploy/vps/sso-gate/nginx/sso.conf: change it there, not here.\n' "$MARK" "$HOST"
-    sed "s#@PORT@#$PORT#g" "$HERE/nginx/sso.conf"; } > "$SNIP"
+    sed -e "s#@PORT@#$PORT#g" -e "s#@NOTES@#$NOTES#g" "$HERE/nginx/sso.conf"; } > "$SNIP"
   chmod 644 "$SNIP"
   backup
   if is_on "$SITE"; then

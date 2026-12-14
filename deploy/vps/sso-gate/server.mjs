@@ -8,6 +8,10 @@
 //   /_sso/check      (nginx only) 204 = let the page through, 401 = show the sign-in page. Every 15 minutes the
 //                    refresh token is used; signed out on .com or access removed ends the session. .com unreachable:
 //                    the session goes on for at most 60 minutes.
+//   /_sso/check-admin (nginx only, for the owner-only notes under /admin-notes/) 204 only for a person who is Admin on
+//                    this portal, signed in as an employee with two-step sign-in, and whose e-mail is in
+//                    SSO_ADMIN_EMAILS; 401 = signed out (the sign-in page), 403 = signed in but not allowed.
+//   /_sso/admin-denied (nginx only, for a 403 of check-admin) says why and offers Employee sign-in
 //   /_sso/wall       (nginx only, for a 401) the sign-in page: 200 at /, 401 elsewhere
 //   /_sso/signin     to .com (authorization code + PKCE, state, nonce); the answer comes back to /_sso/callback
 //   /_sso/signout    a page with a Sign out button; the POST ends the session, revokes the token, goes on to .com
@@ -17,7 +21,8 @@
 //   POST /api/sso/backchannel-logout   .com signs a person out (logout_token, by sid or sub)
 //
 // Settings (environment, from the settings file): SSO_PORTAL, SSO_SITE_NAME, SSO_BASE_URL, SSO_ISSUER, SSO_CLIENT_ID,
-// SSO_CLIENT_SECRET, SSO_KEY (32 bytes, hex), SSO_PORT, SSO_DATA (session file).
+// SSO_CLIENT_SECRET, SSO_KEY (32 bytes, hex), SSO_PORT, SSO_DATA (session file), SSO_ADMIN_EMAILS (comma-separated: who may
+// open /admin-notes/; empty = nobody).
 import http from 'node:http';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs';
@@ -67,6 +72,8 @@ export function configFromEnv(env = process.env) {
     port: Number(env.SSO_PORT || 0),
     host: env.SSO_HOST || '127.0.0.1',
     dataFile: env.SSO_DATA || '',
+    // who may open the owner-only notes (/admin-notes/); empty = nobody, so the notes stay shut until the owner is named
+    admins: String(env.SSO_ADMIN_EMAILS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
     key: null,
   };
   const raw = String(env.SSO_KEY ?? '').trim();
@@ -211,6 +218,8 @@ ${body}
   const redirect = (res, to, extra = {}) => { res.writeHead(303, { location: to, 'cache-control': 'no-store', ...extra }); res.end(); };
   const json = (res, status, body) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
 
+  /** May this session open the owner-only notes? Admin on this portal, employee with two steps, and named in SSO_ADMIN_EMAILS. */
+  const isAdmin = (s) => s.role === 'Admin' && s.staff === true && cfg.admins.includes(String(s.email ?? '').toLowerCase());
   const signInLink = (next) => `/_sso/signin?next=${encodeURIComponent(safeNext(next))}`;
   // signed out: Register (on .com, then back here) / Customer or partner sign in / Employee sign in (two steps, staff)
   const registerLink = (next) => `${cfg.issuer}/signup?continue=${encodeURIComponent(`${cfg.baseUrl}${signInLink(next)}`)}&portal=${encodeURIComponent(cfg.portal)}`;
@@ -254,6 +263,7 @@ ${note ? `<p class="note">${esc(note)}</p>` : ''}<p>Use your oneofficeautomation
       if (chk.problem) return end(key, chk.problem);
       if (!portalRole(chk.claims, cfg.portal)) { await idp.revoke(body.refresh_token); return end(key, 'no_access'); }
       Object.assign(s, { refresh: seal(cfg.key, body.refresh_token), idToken: body.id_token, nextCheck: Date.now() + CHECK_MS, unreachableSince: null, ...personOf(chk.claims, cfg.portal) });
+      if (chk.claims.ooa_staff !== true) s.staff = false; // no longer an employee: the owner-only notes close at once
       store.save();
     } catch (e) {
       if (!e.unreachable) throw e;
@@ -279,6 +289,17 @@ ${note ? `<p class="note">${esc(note)}</p>` : ''}<p>Use your oneofficeautomation
       const s = await sessionOf(req);
       res.writeHead(s ? 204 : 401, { 'cache-control': 'no-store' });
       return res.end();
+    }
+    if (p === '/_sso/check-admin') {
+      const s = await sessionOf(req);
+      res.writeHead(!s ? 401 : isAdmin(s) ? 204 : 403, { 'cache-control': 'no-store' });
+      return res.end();
+    }
+    if (p === '/_sso/admin-denied') {
+      const original = safeNext(String(req.headers['x-original-uri'] ?? '/'));
+      return page(res, 403, 'Owner only', `<p>This part of ${esc(cfg.siteName)} is only for the site owner.</p>
+<p>It needs the Admin role on ${esc(cfg.siteName)}, an employee account and <strong>Employee sign-in</strong> with two-step sign-in. If you are the owner, sign in that way:</p>
+<p><a class="btn" href="${esc(`${signInLink(original)}&as=staff`)}">Employee sign in</a> <a class="btn line" href="/_sso/signout">Sign out</a></p>`);
     }
     if (p === '/_sso/wall') {
       const original = String(req.headers['x-original-uri'] ?? '/');
@@ -368,6 +389,7 @@ ${note ? `<p class="note">${esc(note)}</p>` : ''}<p>Use your oneofficeautomation
       st.sessions[sha256(t)] = {
         sub: c.sub, sid: typeof c.sid === 'string' ? c.sid.slice(0, 100) : null, email: String(c.email).slice(0, 200), ...personOf(c, cfg.portal),
         refresh: seal(cfg.key, tok.body.refresh_token), idToken: tok.body.id_token,
+        staff: c.ooa_staff === true && c.acr === 'mfa', // employee with two-step sign-in (needed for /admin-notes/)
         nextCheck: Date.now() + CHECK_MS, unreachableSince: null, at: Date.now(), usedAt: Date.now(),
       };
       store.save();
