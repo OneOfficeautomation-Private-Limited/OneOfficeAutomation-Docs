@@ -26,6 +26,8 @@ jobs:
         run: npm test
       - name: Single sign-on service tests
         run: node --test deploy/vps/sso-gate/test.mjs
+      - name: Owner-only notes publish script
+        run: bash deploy/vps/sso-gate/test-publish-notes.sh
       - name: Shell scripts parse
         run: for f in deploy/*.sh deploy/vps/*.sh deploy/vps/gate/*.sh deploy/vps/sso-gate/*.sh; do [ -f "$f" ] && bash -n "$f"; done
 
