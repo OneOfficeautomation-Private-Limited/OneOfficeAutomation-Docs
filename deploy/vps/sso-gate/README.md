@@ -86,6 +86,21 @@ sudo bash sso-gate.sh on docs
 Then give your own account the Admin role on docs (admin → Portals), sign in on docs with **Employee sign in**, and open
 `https://docs.oneofficeautomation.com/admin-notes/`. The private repository's README says how notes are published.
 
+How notes reach the server: the private repository has its **own SSH key** for the `deploy` user (private
+repositories cannot use this organisation's secrets on its GitHub plan). On the VPS that key is locked to
+[`publish-admin-notes.sh`](publish-admin-notes.sh) by a forced command, so it cannot open a shell or run anything else:
+
+```
+install -D -m 755 publish-admin-notes.sh /srv/portals/bin/publish-admin-notes.sh
+# one line in /home/deploy/.ssh/authorized_keys (back the file up first):
+command="/srv/portals/bin/publish-admin-notes.sh",restrict ssh-ed25519 AAAA... admin-notes-publish
+```
+
+The script takes a `.tar.gz` of the built notes on stdin (at most 20 MB), refuses anything but plain `.html` and `.css`
+files with simple names directly in the archive (no links, sub-folders, scripts or hidden files), requires
+`index.html`, and replaces the contents of `/srv/portals/docs/admin-notes/` with pages readable by `deploy` and nginx
+only. `test-publish-notes.sh` checks it; CI runs it. To withdraw the key, delete its line from `authorized_keys`.
+
 ## Switching
 
 ```
