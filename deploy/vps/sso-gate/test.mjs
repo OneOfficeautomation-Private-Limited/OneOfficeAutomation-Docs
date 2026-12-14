@@ -83,7 +83,7 @@ const idpServer = http.createServer(async (req, res) => {
 let svc; let base; let dir;
 const env = () => ({
   SSO_PORTAL: 'docs', SSO_SITE_NAME: 'Docs', SSO_BASE_URL: base, SSO_ISSUER: idp.issuer, SSO_CLIENT_ID: CLIENT, SSO_CLIENT_SECRET: SECRET,
-  SSO_KEY: KEY, SSO_PORT: '0', SSO_DATA: path.join(dir, 'sessions.json'),
+  SSO_KEY: KEY, SSO_PORT: '0', SSO_DATA: path.join(dir, 'sessions.json'), SSO_ADMIN_EMAILS: ' Owner@T.test , second@t.test',
 });
 const KEY = randomBytes(32).toString('hex');
 async function start() {
@@ -119,9 +119,9 @@ function browser() {
   };
   return { go, jar, check: async () => (await go('/_sso/check')).status };
 }
-async function signIn(sub, claims, { next = '/latest/', b = browser(), edit } = {}) {
+async function signIn(sub, claims, { next = '/latest/', b = browser(), edit, staff = false } = {}) {
   if (claims) idp.people.set(sub, claims);
-  const s = await b.go(`/_sso/signin?next=${encodeURIComponent(next)}`);
+  const s = await b.go(`/_sso/signin?next=${encodeURIComponent(next)}${staff ? '&as=staff' : ''}`);
   assert.equal(s.status, 303);
   const az = new URL(s.location);
   assert.equal(az.origin + az.pathname, `${idp.issuer}/oauth2/authorize`);
@@ -303,4 +303,93 @@ test('the service uses only Node and its own oidc.mjs', () => {
     const src = readFileSync(new URL(f, import.meta.url), 'utf8');
     for (const m of src.matchAll(/^import .* from '([^']+)';$/gm)) assert.ok(m[1].startsWith('node:') || m[1] === './oidc.mjs', `${f} imports ${m[1]}`);
   }
+});
+
+// ---------- the owner-only notes (/admin-notes/, /_sso/check-admin) ----------
+const owner = (extra = {}) => reader('owner@t.test', { ooa_staff: true, acr: 'mfa', ooa_portals: [{ portal: 'docs', role: 'admin' }], ...extra });
+const checkAdmin = async (b) => (await b.go('/_sso/check-admin')).status;
+
+test('owner notes: the settings list who may open them, in any letter case; empty means nobody', () => {
+  assert.deepEqual(configFromEnv(env()).admins, ['owner@t.test', 'second@t.test']);
+  assert.deepEqual(configFromEnv({ ...env(), SSO_ADMIN_EMAILS: '' }).admins, []);
+  assert.deepEqual(configFromEnv({ ...env(), SSO_ADMIN_EMAILS: undefined }).admins, []);
+  assert.deepEqual(configFromEnv({ ...env(), SSO_ADMIN_EMAILS: ' , ,' }).admins, []);
+});
+
+test('owner notes: signed out gets the sign-in page (401)', async () => {
+  assert.equal(await checkAdmin(browser()), 401);
+});
+
+test('owner notes: the owner (Admin on docs, employee sign-in with two steps, named in the settings) gets in', async () => {
+  const { b, done } = await signIn('sub-owner', owner(), { next: '/admin-notes/', staff: true });
+  assert.equal(done.status, 303);
+  assert.equal(done.location, '/admin-notes/');
+  assert.equal(await checkAdmin(b), 204);
+  assert.equal(await b.check(), 204, 'the rest of the site too');
+  // still in after the 15-minute check with .com
+  due();
+  assert.equal(await checkAdmin(b), 204);
+});
+
+test('owner notes: everyone else who is signed in gets 403, but still reads the rest of the site', async () => {
+  const cases = {
+    'a member of docs, not Admin': owner({ ooa_portals: [{ portal: 'docs', role: 'member' }] }),
+    'Admin, but without two-step sign-in': owner({ acr: '1' }),
+    'Admin with two steps, but not an employee': owner({ ooa_staff: false }),
+    'Admin of another portal only': owner({ ooa_portals: [{ portal: 'docs', role: 'member' }, { portal: 'store', role: 'admin' }] }),
+    'an employee Admin with two steps who is not named in the settings': reader('other@t.test', { ooa_staff: true, acr: 'mfa', ooa_portals: [{ portal: 'docs', role: 'admin' }] }),
+  };
+  let i = 0;
+  for (const [why, claims] of Object.entries(cases)) {
+    const { b } = await signIn(`sub-no-${i++}`, claims, { staff: claims.ooa_staff === true && claims.acr === 'mfa' });
+    assert.equal(await checkAdmin(b), 403, why);
+    assert.equal(await b.check(), 204, `${why}: the rest of the site is open`);
+  }
+});
+
+test('owner notes: a customer sign-in of the owner\'s account is not enough unless it had two steps', async () => {
+  const { b } = await signIn('sub-owner-cust', owner({ acr: '1' }));
+  assert.equal(await checkAdmin(b), 403);
+});
+
+test('owner notes: close at the next check when the Admin role, the employee status or the access goes', async () => {
+  const role = await signIn('sub-o-role', owner(), { staff: true });
+  const staff = await signIn('sub-o-staff', owner(), { staff: true });
+  const access = await signIn('sub-o-access', owner(), { staff: true });
+  for (const x of [role, staff, access]) assert.equal(await checkAdmin(x.b), 204);
+  idp.people.set('sub-o-role', owner({ ooa_portals: [{ portal: 'docs', role: 'member' }] }));
+  idp.people.set('sub-o-staff', owner({ ooa_staff: false }));
+  idp.people.set('sub-o-access', owner({ ooa_portals: [] }));
+  due();
+  assert.equal(await checkAdmin(role.b), 403, 'no longer Admin');
+  assert.equal(await checkAdmin(staff.b), 403, 'no longer an employee');
+  assert.equal(await checkAdmin(access.b), 401, 'no access at all: signed out');
+});
+
+test('owner notes: nobody gets in while no one is named in the settings', async () => {
+  const { b } = await signIn('sub-o-none', owner(), { staff: true });
+  assert.equal(await checkAdmin(b), 204);
+  const keep = svc.cfg.admins;
+  svc.cfg.admins = [];
+  try { assert.equal(await checkAdmin(b), 403); } finally { svc.cfg.admins = keep; }
+});
+
+test('owner notes: an old session without the employee mark (from before this release) is refused', async () => {
+  const { b } = await signIn('sub-o-old', owner(), { staff: true });
+  for (const s of Object.values(svc.store.st.sessions)) if (s.sub === 'sub-o-old') delete s.staff;
+  assert.equal(await checkAdmin(b), 403);
+});
+
+test('owner notes: the refusal page says why and offers Employee sign-in back to the page asked for', async () => {
+  const b = browser();
+  const r = await b.go('/_sso/admin-denied', { headers: { 'x-original-uri': '/admin-notes/hostinger.html' } });
+  assert.equal(r.status, 403);
+  assert.match(r.text, /Owner only/);
+  assert.match(r.text, /href="\/_sso\/signin\?next=%2Fadmin-notes%2Fhostinger\.html&amp;as=staff"/);
+  assert.match(r.text, /href="\/_sso\/signout"/);
+  assert.match(r.headers.get('x-robots-tag'), /noindex/);
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+  // an address that is not a page of this site goes back to the front page
+  const odd = await b.go('/_sso/admin-denied', { headers: { 'x-original-uri': '//evil.test/x' } });
+  assert.match(odd.text, /href="\/_sso\/signin\?next=%2F&amp;as=staff"/);
 });
