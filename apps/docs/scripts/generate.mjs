@@ -1,5 +1,7 @@
 // Generates the docs site's content for one product version from a checkout of OneOfficeAutomation-Platform.
 //   node scripts/generate.mjs --platform <Platform checkout> [--ref <git tag or branch for links>] [--out docs]
+//   node scripts/generate.mjs --fixture   (tests only: a small site from test/fixtures/platform, a fake Platform with a
+//   few guides, UI keys, commands and error codes, so CI can build it in minutes and check the built pages)
 // Writes: the guides (user guide, installation and operations, command line), one page for every Help key the product
 // shows (pages, dialogs, Settings sections, Create items, Studio and Document Automation tabs), one page per command
 // and per error code, the sidebars (sidebars.generated.json) and help-keys.json (every key and its address) that
@@ -17,6 +19,9 @@ import { assignNumbers, readNumbers, writeNumbers } from './lib/numbers.mjs';
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PLATFORM_REPO = 'https://github.com/OneOfficeautomation-Private-Limited/OneOfficeAutomation-Platform';
+/** The fake Platform the tests use (--fixture; test/numbers.test.mjs without OOA_PLATFORM_DIR). Its error codes all have
+ * numbers already, so generating from it never changes data/error-numbers.json. */
+export const FIXTURE_PLATFORM = join(APP, 'test', 'fixtures', 'platform');
 
 /** Guides taken from the Platform repo's docs folder: [source folder or file, output folder, sidebar label]. */
 export const GUIDES = [
@@ -563,8 +568,8 @@ export function generate({ platformDir, out = join(APP, 'docs'), ref = 'master',
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const a = process.argv.slice(2);
   const opt = (n) => { const i = a.indexOf(`--${n}`); return i >= 0 ? a[i + 1] : undefined; };
-  const platformDir = opt('platform') ?? process.env.OOA_PLATFORM_DIR;
-  if (!platformDir) { console.error('Usage: node scripts/generate.mjs --platform <Platform checkout> [--ref <tag>] [--out docs]'); process.exit(2); }
+  const platformDir = opt('platform') ?? (a.includes('--fixture') ? FIXTURE_PLATFORM : process.env.OOA_PLATFORM_DIR);
+  if (!platformDir) { console.error('Usage: node scripts/generate.mjs --platform <Platform checkout> [--ref <tag>] [--out docs]  (or --fixture)'); process.exit(2); }
   const r = generate({ platformDir: resolve(platformDir), ref: opt('ref') ?? 'master', out: opt('out') ? resolve(opt('out')) : undefined });
   console.log(`Docs ${r.version}${r.productVersion !== r.version ? ` (product ${r.productVersion})` : ''}: ${r.guides} guides, ${r.ui} product pages, ${r.commands} commands, ${r.errors} error codes (${r.keys} help addresses).`);
   console.log(`Screenshots placed: ${r.shots.length}. Last updated dates: ${r.lastUpdate ? 'yes' : 'no (the Platform checkout has no history)'}.`);

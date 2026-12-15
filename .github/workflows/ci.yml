@@ -22,6 +22,14 @@ jobs:
       # main's error numbers, so the tests can check that no number given before has changed
       - name: Fetch main
         run: git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main || true
+      # a small site from the fake Platform in apps/docs/test/fixtures/platform (a few minutes, not the full 3,700 pages),
+      # so the checks on built pages in test/frame.test.mjs run here instead of being skipped
+      - name: Small test site from the fixture
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+        run: |
+          npm run generate:fixture --workspace apps/docs
+          npm run build --workspace apps/docs
       - name: Tests
         run: npm test
       - name: Single sign-on service tests
