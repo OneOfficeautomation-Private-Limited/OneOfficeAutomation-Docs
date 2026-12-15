@@ -2287,7 +2287,9 @@
         "TEMPLATES.NO_REGION": 6,
         "TEMPLATES.SAVE": 7,
         "TEMPLATES.SIGN_FAILED": 8,
-        "TEMPLATES.UNAVAILABLE": 9
+        "TEMPLATES.UNAVAILABLE": 9,
+        "TEMPLATES.NEEDS_NEWER": 10,
+        "TEMPLATES.NOT_INSTALLED": 11
       }
     },
     "TERMINAL": {
@@ -2622,6 +2624,13 @@
         "ZIP.UNSAFE_ENTRY": 7,
         "ZIP.UNSUPPORTED": 8,
         "ZIP.WRONG_PASSWORD": 9
+      }
+    },
+    "STORE": {
+      "number": 157,
+      "codes": {
+        "STORE.BAD_URL": 1,
+        "STORE.UNAVAILABLE": 2
       }
     }
   }
