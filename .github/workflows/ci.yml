@@ -32,6 +32,20 @@ jobs:
           npm run build --workspace apps/docs
       - name: Tests
         run: npm test
+      # Every error code on the Platform's master must have a number in apps/docs/data/error-numbers.json. When this fails,
+      # run `npm run generate -- --platform <Platform checkout>` and commit only the new entries in that file.
+      - name: Platform error list
+        uses: actions/checkout@v4
+        with:
+          repository: OneOfficeautomation-Private-Limited/OneOfficeAutomation-Platform
+          ref: master
+          path: platform-src
+          sparse-checkout: docs/reference
+      - name: Every Platform error code has a number
+        working-directory: apps/docs
+        env:
+          OOA_PLATFORM_DIR: ${{ github.workspace }}/platform-src
+        run: node --test test/numbers.test.mjs
       - name: Single sign-on service tests
         run: node --test deploy/vps/sso-gate/test.mjs
       - name: Owner-only notes publish script
