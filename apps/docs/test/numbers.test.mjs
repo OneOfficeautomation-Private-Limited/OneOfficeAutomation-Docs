@@ -10,6 +10,9 @@ import { readErrors } from '../scripts/lib/catalog.mjs';
 
 const APP = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const FILE = join(APP, 'data', 'error-numbers.json');
+// a Platform checkout when OOA_PLATFORM_DIR names one, else the small fake one the tests carry (its error list is a cut
+// of the Platform's: the first three areas)
+const PLATFORM = process.env.OOA_PLATFORM_DIR ? resolve(process.env.OOA_PLATFORM_DIR) : join(APP, 'test', 'fixtures', 'platform');
 
 test('reference: E-<4-digit area>-<3-digit code>', () => {
   assert.equal(reference(121, 1), 'E-0121-001');
@@ -49,10 +52,10 @@ test('data/error-numbers.json: no number given on main has changed', (t) => {
   assert.deepEqual(changedNumbers(JSON.parse(main), readNumbers(FILE)), []);
 });
 
-test('every error code of the Platform has a number (with OOA_PLATFORM_DIR)', (t) => {
-  const dir = process.env.OOA_PLATFORM_DIR;
-  if (!dir) { t.skip('set OOA_PLATFORM_DIR to a Platform checkout'); return; }
-  const r = assignNumbers(readErrors(dir), readNumbers(FILE));
+test('every error code of the Platform has a number (OOA_PLATFORM_DIR, else the test fixture)', () => {
+  const errors = readErrors(PLATFORM);
+  assert.ok(errors.length > 0, `no error codes read from ${PLATFORM}`);
+  const r = assignNumbers(errors, readNumbers(FILE));
   assert.deepEqual(r.added, [], 'run npm run generate and commit data/error-numbers.json');
 });
 

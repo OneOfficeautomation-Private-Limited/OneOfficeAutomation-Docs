@@ -5,6 +5,7 @@
   "description": "docs.oneofficeautomation.com: product documentation per release, generated from the Platform repository",
   "scripts": {
     "generate": "node scripts/generate.mjs",
+    "generate:fixture": "node scripts/generate.mjs --fixture",
     "sync-brand": "node scripts/sync-brand.mjs",
     "build": "node scripts/sync-brand.mjs && docusaurus build --out-dir dist && node scripts/check-help.mjs dist && node scripts/markdown-copies.mjs dist",
     "serve": "docusaurus serve --dir dist --port 3200 --no-open",
