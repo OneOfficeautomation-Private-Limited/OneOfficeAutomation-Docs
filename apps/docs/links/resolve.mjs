@@ -9,6 +9,18 @@
 const KEY = /^[a-z]+:[A-Za-z0-9._\-/]{1,200}$/;
 const HTTPS = /^https:\/\/[^\s"'<>\\]+$/;
 const PATH = /^[A-Za-z0-9._\-/]+(#[A-Za-z0-9._\-]+)?$/;
+const VERSION = /^[0-9][0-9A-Za-z.\-]{0,40}$/;
+
+/**
+ * An https address with {v} (the Help menu's Release notes, G3): the product's version put in; with no usable
+ * version, the part from the # that holds {v} is left out, so the page opens at its top (the latest release).
+ */
+export function withVersion(to, v) {
+  if (!to.includes('{v}')) return to;
+  if (typeof v === 'string' && VERSION.test(v)) return to.split('{v}').join(v);
+  const hash = to.indexOf('#');
+  return hash >= 0 && to.indexOf('{v}') > hash ? to.slice(0, hash) : to.split('{v}').join('');
+}
 
 /** A readable name for a key when the table and the product give none: "page:runner-machines" -> "Runner machines". */
 export function nameOf(key) {
@@ -38,7 +50,7 @@ export function resolve({ key, kind, v, title, table }) {
   if (what === 'doc' && Array.isArray(t.comingSoon) && t.comingSoon.includes(k)) return soon;
   const to = what === 'video' ? t.videos?.[k] : t.docs?.[k];
   if (typeof to !== 'string' || !to) return soon;
-  if (HTTPS.test(to)) return { go: to };
+  if (HTTPS.test(to)) { const at = withVersion(to, v); return HTTPS.test(at) ? { go: at } : soon; }
   if (what === 'doc' && PATH.test(to) && !to.split('/').includes('..')) return { go: `${base}/${to.replace(/^\/+/, '')}` };
   return soon;
 }

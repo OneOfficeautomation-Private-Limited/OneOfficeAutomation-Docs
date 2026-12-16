@@ -34,6 +34,9 @@ shows "Coming soon" with the name, a link to the docs and a search. So a link is
 - Version: `v` equal to this site's version opens `/<version>/`; any other (a development build, an older release)
   opens `/latest/`.
 - Only paths of this site and https addresses written in the table are ever opened; `t` is shown as text only.
+- The product's Help menu uses keys too (G3): `menu:user-guide`, `menu:release-notes`, `menu:support`,
+  `menu:feedback`. An https address may hold `{v}`, the product's version; with none (or not a version), the part from
+  the `#` that holds it is left out, so Release notes opens the release page at its top: the latest release.
 - Files: `links/` (the table, the page, `resolve.mjs`: the lookup, also served as `/go/resolve.js`), `scripts/links.mjs`
   (the build step), `test/links.test.mjs`.
 

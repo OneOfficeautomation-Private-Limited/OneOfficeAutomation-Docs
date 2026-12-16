@@ -1,7 +1,17 @@
 {
-  "_about": "Where each Help link of the product goes (docs.oneofficeautomation.com/go?k=<key>&kind=doc|video). Docs links come from help-keys.json on their own; this file only adds or changes. Edit, push to main: live after the deploy, no product release. How: apps/docs/README.md, 'Help links'.",
+  "_about": "Where each Help link of the product goes (docs.oneofficeautomation.com/go?k=<key>&kind=doc|video). Docs links come from help-keys.json on their own; this file only adds or changes. Edit, push to main: live after the deploy, no product release. How: apps/docs/README.md, 'Help links'. An https address may hold {v}: the product's version (only digits, letters, dots and dashes); without a version, the part from the # that holds {v} is left out.",
   "videos": {},
-  "docs": {},
+  "docs": {
+    "menu:user-guide": "pages/user-guide",
+    "menu:release-notes": "https://downloads.oneofficeautomation.com/releases/index.html#v{v}",
+    "menu:support": "https://support.oneofficeautomation.com/",
+    "menu:feedback": "https://support.oneofficeautomation.com/tickets/new"
+  },
   "comingSoon": [],
-  "names": {}
+  "names": {
+    "menu:user-guide": "User guide",
+    "menu:release-notes": "Release notes",
+    "menu:support": "Get support",
+    "menu:feedback": "Send feedback"
+  }
 }

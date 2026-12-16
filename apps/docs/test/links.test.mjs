@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { cleanTitle, nameOf, resolve } from '../links/resolve.mjs';
+import { cleanTitle, nameOf, resolve, withVersion } from '../links/resolve.mjs';
 import { buildTable } from '../scripts/links.mjs';
 
 const table = {
@@ -107,4 +107,18 @@ test('the page loads only its own files and shows names as text', () => {
   assert.match(html, /<script type="module" src="\/go\/go\.js"><\/script>/);
   assert.doesNotMatch(html, /https?:\/\/(?!support\.oneofficeautomation\.com)/);
   assert.doesNotMatch(js, /innerHTML|outerHTML|document\.write/);
+});
+
+test('the Help menu: an address with {v} gets the version; a development build or none opens the page at its top', () => {
+  const t = { version: '1.0.0', docs: { 'menu:release-notes': 'https://downloads.example.org/releases/index.html#v{v}' }, videos: {}, comingSoon: [], names: {} };
+  assert.deepEqual(resolve({ key: 'menu:release-notes', kind: 'doc', v: '1.2.0', table: t }), { go: 'https://downloads.example.org/releases/index.html#v1.2.0' });
+  assert.deepEqual(resolve({ key: 'menu:release-notes', kind: 'doc', v: null, table: t }), { go: 'https://downloads.example.org/releases/index.html' });
+  assert.deepEqual(resolve({ key: 'menu:release-notes', kind: 'doc', v: '"><script>', table: t }), { go: 'https://downloads.example.org/releases/index.html' });
+  assert.equal(withVersion('https://x.example.org/{v}/notes', 'nope!'), 'https://x.example.org//notes');
+  assert.equal(withVersion('https://x.example.org/a', '1.0.0'), 'https://x.example.org/a');
+});
+
+test('the Help menu keys are in the table: user guide, release notes, support, feedback', () => {
+  const links = JSON.parse(readFileSync(new URL('../links/links.json', import.meta.url), 'utf8'));
+  for (const k of ['menu:user-guide', 'menu:release-notes', 'menu:support', 'menu:feedback']) assert.ok(links.docs[k], k);
 });
