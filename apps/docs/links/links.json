@@ -1,0 +1,7 @@
+{
+  "_about": "Where each Help link of the product goes (docs.oneofficeautomation.com/go?k=<key>&kind=doc|video). Docs links come from help-keys.json on their own; this file only adds or changes. Edit, push to main: live after the deploy, no product release. How: apps/docs/README.md, 'Help links'.",
+  "videos": {},
+  "docs": {},
+  "comingSoon": [],
+  "names": {}
+}

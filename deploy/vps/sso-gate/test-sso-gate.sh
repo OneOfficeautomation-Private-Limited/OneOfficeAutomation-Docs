@@ -252,6 +252,29 @@ bash "$HERE/sso-gate.sh" on "$APP" >/dev/null
 check "one sign-on line in the site" "$(grep -c '; # ooa-portal-sso$' "$SITE")" 1
 check "still signed in after the service restart" "$(get "$PAGE" "$COOKIE")" 200 "REAL"
 
+echo "==> Public pages (SSO_PAGES=public): the pages open for everyone, the owner-only notes do not"
+printf 'SSO_PAGES=public\n' >> "$W/srv/$APP/shared/sso.env"
+bash "$HERE/sso-gate.sh" on "$APP"
+check "one sign-on line in the site" "$(grep -c '; # ooa-portal-sso$' "$SITE")" 1
+check "signed out: a content page opens" "$(get "$PAGE")" 200 "REAL"
+check "  ... with the site's own security headers" "$(get "$PAGE")" 200 "" "Content-Security-Policy"
+check "  ... still not for search engines (a separate choice)" "$(get "$PAGE")" 200 "" "X-Robots-Tag: noindex"
+check "signed out: the notes are the sign-in page" "$(get /admin-notes/hostinger.html)" 401 "Customer or partner sign in"
+secret "signed out gives no note" "$(get /admin-notes/hostinger.html)"
+check "signed in, not the owner: Owner only" "$(get /admin-notes/hostinger.html "$COOKIE")" 403 "Owner only"
+secret "not the owner gives no note" "$(get /admin-notes/hostinger.html "$COOKIE")"
+check "the owner: a note" "$(get /admin-notes/hostinger.html "$OCOOKIE")" 200 "OWNERNOTE hostinger"
+check "the sign-in service still answers" "$(get /_sso/assets/sso.css)" 200 "Poppins"
+refuse "/_sso/check from outside gives nothing" "$(get /_sso/check)"
+check "status names the mode" "$(bash "$HERE/sso-gate.sh" status | grep -c "ON (public)")" 1
+sed -i 's/^SSO_PAGES=public$/SSO_PAGES=signed-in/' "$W/srv/$APP/shared/sso.env"
+bash "$HERE/sso-gate.sh" on "$APP" >/dev/null
+check "back to signed-in: a content page is the sign-in page" "$(get "$PAGE")" 401 "Customer or partner sign in"
+printf 'SSO_PAGES=everyone\n' >> "$W/srv/$APP/shared/sso.env"
+if bash "$HERE/sso-gate.sh" on "$APP" >/dev/null 2>&1; then echo "  FAIL  SSO_PAGES=everyone was taken"; FAILS=$((FAILS + 1)); else echo "  ok    an unknown SSO_PAGES is refused"; fi
+check "  ... and the site still asks for a sign-in" "$(get "$PAGE")" 401 "Customer or partner sign in"
+sed -i '/^SSO_PAGES=/d' "$W/srv/$APP/shared/sso.env"
+
 echo "==> Off"
 bash "$HERE/sso-gate.sh" off "$APP"
 check "no sign-on line left" "$(grep -c '; # ooa-portal-sso$' "$SITE" || true)" 0

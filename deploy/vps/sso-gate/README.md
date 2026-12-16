@@ -53,11 +53,26 @@ SSO_KEY=<openssl rand -hex 32, made on the server>
 SSO_PORT=3111
 SSO_DATA=/srv/portals/docs/shared/sso-sessions.json
 SSO_ADMIN_EMAILS=<owner e-mail; docs only, for /admin-notes/; empty = nobody>
+SSO_PAGES=<signed-in (default) or public; see "Public pages">
 ```
 
 The registry entry on .com (admin → Portals → the portal): sign-in return address `https://<app>.oneofficeautomation.com/_sso/callback`,
 after sign-out `https://<app>.oneofficeautomation.com/_sso/signed-out`, sign-out call
 `https://<app>.oneofficeautomation.com/api/sso/backchannel-logout`. Then switch the entry on.
+
+## Public pages
+
+`SSO_PAGES=public` in the settings file, then `sudo bash sso-gate.sh on <app>`: the site's pages open for everyone,
+while the owner-only notes still ask for the owner's sign-in and the sign-in service keeps answering. `sso-gate.sh`
+leaves out the two lines of `nginx/sso.conf` marked `# pages-signed-in`, writes `# pages: public` at the top of the
+rules file, and checks that a content page opens and `/admin-notes/` still gives the sign-in page; if either answer is
+wrong, the site file and the rules as they were are put back. `sso-gate.sh status` shows `ON (public)` or
+`ON (signed-in)`. Back: `SSO_PAGES=signed-in` (or delete the line) and `on` again. Any other value is refused before
+anything changes.
+
+The pages still carry `X-Robots-Tag: noindex` and robots.txt still lists nothing, so search engines do not list
+them; letting them in is a separate choice. Decided 16 Dec 2026: docs is public (customers read it without an account;
+the product's Help links open it directly).
 
 ## Owner-only notes (`/admin-notes/`, docs)
 

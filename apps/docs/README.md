@@ -17,6 +17,26 @@ Notes:
   The site holds one version; an address under another version (`/0.2.0/...`, a dev build's `/1.0.0-dev/...`) opens
   the same page in this one (`src/latest-address.js`).
 
+## Help links (`/go`, 16 Dec 2026)
+
+Every Docs and Video link in the product goes to one address of this site:
+`/go?k=<key>&v=<product version>&kind=doc|video&t=<name on screen>` (keys such as `page:devices`,
+`command:excel.open-workbook`, `error:RUN.INPUT_MISSING`). `/go` looks the key up and opens the page or video, or
+shows "Coming soon" with the name, a link to the docs and a search. So a link is changed here, never in the product.
+
+- Docs pages: every key in `help-keys.json` (made by `npm run generate` from the product) has its page already.
+- **`links/links.json`** is the one file to edit by hand, then push to main (live after the deploy, no product release):
+  - `videos`: `"page:devices": "https://..."`: a key with no video shows "Video coming soon".
+  - `docs`: a page that moved, as a docs path (`pages/runner-machines`) or a full https address.
+  - `comingSoon`: keys whose docs page exists but is not ready yet.
+  - `names`: the name the Coming soon page shows, when the key's own is not good enough.
+- A wrong entry fails the build (`scripts/links.mjs`), so a typo never reaches the site.
+- Version: `v` equal to this site's version opens `/<version>/`; any other (a development build, an older release)
+  opens `/latest/`.
+- Only paths of this site and https addresses written in the table are ever opened; `t` is shown as text only.
+- Files: `links/` (the table, the page, `resolve.mjs`: the lookup, also served as `/go/resolve.js`), `scripts/links.mjs`
+  (the build step), `test/links.test.mjs`.
+
 ## Look (packages/brand)
 
 - `npm run build` and `npm start` first run `scripts/sync-brand.mjs`: it copies `packages/brand/brand/` (logo, favicon,
