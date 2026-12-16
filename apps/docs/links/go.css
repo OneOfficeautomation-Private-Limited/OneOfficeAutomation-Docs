@@ -1,0 +1,18 @@
+/* /go/ and its "Coming soon" page: the docs' look (Poppins headings, Inter text, navy and blue), nothing loaded from elsewhere */
+@font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url('/brand/fonts/inter-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: Poppins; font-weight: 600; font-display: swap; src: url('/brand/fonts/poppins-latin-600-normal.woff2') format('woff2'); }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, system-ui, sans-serif; color: #0f1b2d; background: #f5f7fb; }
+.go-top { display: flex; align-items: center; gap: 12px; padding: 12px 24px; background: #fff; border-bottom: 1px solid #dfe5ee; }
+.go-top span { font-family: Poppins, Inter, sans-serif; font-weight: 600; font-size: 18px; color: #0b2545; }
+main { max-width: 640px; margin: 64px auto; padding: 0 24px; }
+.go-wait { color: #3d4b5f; }
+.go-soon { background: #fff; border: 1px solid #dfe5ee; border-radius: 10px; padding: 32px; }
+.go-kicker { margin: 0 0 6px; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #1F74C9; }
+h1 { margin: 0 0 12px; font-family: Poppins, Inter, sans-serif; font-size: 26px; color: #0b2545; }
+.go-soon p { line-height: 1.55; color: #2b3a4f; }
+.go-actions { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 24px; }
+.go-btn { background: #1F74C9; color: #fff; padding: 9px 18px; border-radius: 6px; text-decoration: none; font-weight: 600; }
+.go-btn:hover, .go-btn:focus-visible { background: #185da3; }
+.go-line { color: #1659a0; font-weight: 600; }
+a:focus-visible { outline: 2px solid #0b2545; outline-offset: 2px; }

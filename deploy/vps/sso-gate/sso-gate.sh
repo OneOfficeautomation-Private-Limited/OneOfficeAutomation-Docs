@@ -9,7 +9,8 @@
 #   - the settings file /srv/portals/<app>/shared/sso.env must exist (SSO_CLIENT_SECRET and SSO_KEY in it);
 #   - the service (server.mjs, oidc.mjs, assets/) goes to /srv/portals/<app>/sso-gate and runs under PM2 as the
 #     deploy user (ooa-sso-<app>), on 127.0.0.1:<port>; it must answer /_sso/healthz;
-#   - /etc/nginx/snippets/ooa-portal-sso-<app>.conf from nginx/sso.conf;
+#   - /etc/nginx/snippets/ooa-portal-sso-<app>.conf from nginx/sso.conf; with SSO_PAGES=public in the settings file the
+#     pages open for everyone and only the owner-only notes ask for a sign-in (README.md, "Public pages");
 #   - the portal's HTTPS server block gets one marked include line. The owner-only gate (gate.sh) of that site is
 #     taken out in the same change, so there is no moment without a sign-in. A copy of the file as it was goes to
 #     /etc/nginx/ooa-portal-backups/ first;
@@ -38,8 +39,8 @@ GATE_MARK=ooa-portal-gate
 die() { echo "!! $*" >&2; exit 1; }
 usage() { sed -n '2,7p' "$0" >&2; exit 2; }
 
-BODY="$(mktemp)"; TMP="$(mktemp)"
-trap 'rm -f "$BODY" "$TMP"' EXIT
+BODY="$(mktemp)"; TMP="$(mktemp)"; SNIP_WAS="$(mktemp)"
+trap 'rm -f "$BODY" "$TMP" "$SNIP_WAS"' EXIT
 
 app_info() {
   case "$1" in
@@ -84,6 +85,8 @@ backup() {
 put_back() {
   echo "!! Putting back $SITE as it was ($BACKUP)." >&2
   cat "$BACKUP" > "$SITE"
+  # and the rules as they were, when this run rewrote them (a refresh of a site that already had the sign-in)
+  if [ -s "$SNIP_WAS" ]; then cat "$SNIP_WAS" > "$SNIP"; echo "!! and $SNIP as it was." >&2; fi
   if nginx_test; then nginx_reload; else echo "!! nginx -t still fails: look at it by hand (nginx -t)." >&2; fi
 }
 
@@ -152,13 +155,25 @@ install_service() {
 
 sso_on() {
   [ -f "$SITE" ] || die "No nginx site $SITE."
+  [ -f "$ENVF" ] || die "No settings file $ENVF. Make it first (README.md, \"Settings file\")."
+  # signed-in (the default) or public: who may read the pages (README.md, "Public pages")
+  PAGES="$(sed -n 's/^SSO_PAGES=//p' "$ENVF" | tail -n 1 | tr -d '[:space:]')"
+  local edits=(-e "s#@PORT@#$PORT#g" -e "s#@NOTES@#$NOTES#g")
+  case "${PAGES:-signed-in}" in
+    signed-in) PAGES=signed-in ;;
+    public) edits+=(-e '/# pages-signed-in$/d') ;;   # the two lines that make every page ask for a sign-in
+    *) die "$ENVF says SSO_PAGES=$PAGES: it must be signed-in or public." ;;
+  esac
+  echo "    Pages: $PAGES"
   install_service
   echo "==> Sign-in with oneofficeautomation.com in front of $HOST"
   # the owner-only notes folder (README.md, "Owner-only notes"): the deploy user writes it, nginx (www-data) only reads it
   if [ "$TESTING" = 1 ]; then install -d -m 755 "$NOTES"; else install -d -o "$APPUSER" -g www-data -m 2750 "$NOTES"; fi
   install -d -m 755 "$SNIPPETS"
+  if [ -f "$SNIP" ]; then cat "$SNIP" > "$SNIP_WAS"; fi
   { printf '# %s for %s, made by sso-gate.sh from deploy/vps/sso-gate/nginx/sso.conf: change it there, not here.\n' "$MARK" "$HOST"
-    sed -e "s#@PORT@#$PORT#g" -e "s#@NOTES@#$NOTES#g" "$HERE/nginx/sso.conf"; } > "$SNIP"
+    printf '# pages: %s\n' "$PAGES"
+    sed "${edits[@]}" "$HERE/nginx/sso.conf"; } > "$SNIP"
   chmod 644 "$SNIP"
   backup
   if is_on "$SITE"; then
@@ -174,11 +189,15 @@ sso_on() {
   if ! nginx_test; then put_back; die "nginx -t failed with the sign-in: nothing kept."; fi
   nginx_reload
   echo "==> Asking $HOST"
-  if expect "signed out, a content page is the sign-in page" "$PROBE" 401 "data-ooa-sso" &&
+  if [ "$PAGES" = public ]; then PAGE_CHECK=(expect "signed out, a content page opens (public pages)" "$PROBE" 200)
+  else PAGE_CHECK=(expect "signed out, a content page is the sign-in page" "$PROBE" 401 "data-ooa-sso"); fi
+  if "${PAGE_CHECK[@]}" &&
+     expect "signed out, the owner-only notes are the sign-in page" /admin-notes/ 401 "data-ooa-sso" &&
      expect "robots.txt asks search engines to list nothing" /robots.txt 200 "Disallow: /" &&
      expect "the page's look" /_sso/assets/sso.css 200 &&
      expect "the sign-out call is open (a bad token is refused)" /api/sso/backchannel-logout 404; then
-    echo "==> Done: $HOST asks everyone to sign in with oneofficeautomation.com."
+    if [ "$PAGES" = public ]; then echo "==> Done: $HOST is open to everyone; its owner-only notes ask for the owner's sign-in."
+    else echo "==> Done: $HOST asks everyone to sign in with oneofficeautomation.com."; fi
   else
     put_back
     die "$HOST did not answer as expected: the sign-in is taken out again (the gate's lines too: run gate.sh on $APP if you need it)."
@@ -207,8 +226,10 @@ sso_status() {
   echo "Single sign-on in front of the static portals ($MARK):"
   for a in docs downloads; do
     app_info "$a"
-    if [ ! -f "$SITE" ]; then state="no nginx site"; elif is_on "$SITE"; then state="ON"; else state="off"; fi
-    printf '  %-10s %-14s service: %s\n' "$a" "$state" "$(curl -s --max-time 2 "http://127.0.0.1:$PORT/_sso/healthz" || echo 'not running')"
+    if [ ! -f "$SITE" ]; then state="no nginx site"
+    elif is_on "$SITE"; then state="ON ($(sed -n 's/^# pages: //p' "$SNIP" 2>/dev/null | head -n 1 || true))"
+    else state="off"; fi
+    printf '  %-10s %-16s service: %s\n' "$a" "$state" "$(curl -s --max-time 2 "http://127.0.0.1:$PORT/_sso/healthz" || echo 'not running')"
   done
 }
 
