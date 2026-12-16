@@ -221,3 +221,19 @@ test('categories: a page per category and per learning path; missing pages and h
     rmSync(out, { recursive: true, force: true });
   }
 });
+
+test('generate: a page that left the product sends its old address on to the guide that has it now', () => {
+  const plat = fakePlatform();
+  const out = mkdtempSync(join(tmpdir(), 'ooa-docs-'));
+  try {
+    generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out, numbersFile: join(out, 'numbers.json') });
+    assert.ok(!existsSync(join(out, 'pages/setup.mdx')), 'no stub while the guide is not there');
+    writeFileSync(join(plat, 'docs/user-guide/17-install-and-set-up-checklist.md'), '# Install and set up checklist\n');
+    generate({ platformDir: plat, out, contentDir: join(plat, 'none'), metaDir: out, numbersFile: join(out, 'numbers.json') });
+    const stub = readFileSync(join(out, 'pages/setup.mdx'), 'utf8');
+    assert.match(stub, /^slug: "\/pages\/setup"$/m);
+    assert.match(stub, /^unlisted: true$/m);
+    assert.match(stub, /<meta httpEquiv="refresh" content="0; url=\.\.\/user-guide\/install-and-set-up-checklist" \/>/);
+    assert.match(stub, /\[Install and set up checklist\]\(\.\.\/user-guide\/17-install-and-set-up-checklist\.md\)/);
+  } finally { rmSync(plat, { recursive: true, force: true }); rmSync(out, { recursive: true, force: true }); }
+});

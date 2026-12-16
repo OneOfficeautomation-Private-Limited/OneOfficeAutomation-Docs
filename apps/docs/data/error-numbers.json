@@ -2208,7 +2208,9 @@
         "STUDIO.TOO_LARGE": 30,
         "STUDIO.TOO_MANY_RUNS": 31,
         "STUDIO.UNKNOWN": 32,
-        "STUDIO.UNSUPPORTED": 33
+        "STUDIO.UNSUPPORTED": 33,
+        "STUDIO.METHOD": 34,
+        "STUDIO.NOT_ALONE": 35
       }
     },
     "SUBFLOW": {
