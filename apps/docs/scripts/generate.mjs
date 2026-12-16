@@ -106,6 +106,25 @@ function write(out, path, text, ext = 'md') {
   writeFileSync(file, text);
 }
 
+/**
+ * Product pages that left the product, and the guide that now has their content: [old page, guide file, guide address].
+ * The old address keeps working: a short page that sends the reader on (written only when the guide is there).
+ */
+export const MOVED_PAGES = [
+  // 16 Dec 2026: Setup > Install and set up left the console; its steps are the user guide's checklist
+  ['pages/setup', 'user-guide/17-install-and-set-up-checklist.md', 'user-guide/install-and-set-up-checklist', 'Install and set up checklist'],
+];
+
+function writeMovedPages(out) {
+  for (const [page, guide, address, title] of MOVED_PAGES) {
+    if (existsSync(join(out, `${page}.md`)) || existsSync(join(out, `${page}.mdx`)) || !existsSync(join(out, guide))) continue;
+    const up = posix.relative(posix.dirname(page), '.') || '.';
+    write(out, page, front({ title: 'This page has moved', unlisted: true, custom_edit_url: null })
+      + `<head>\n  <meta httpEquiv="refresh" content="0; url=${up}/${address}" />\n</head>\n\n`
+      + `This page is now part of the user guide: [${title}](${posix.relative(posix.dirname(page), guide)}).\n`, 'mdx');
+  }
+}
+
 // ---------- guides ----------
 function guideFiles(platformDir) {
   const list = [];
@@ -543,6 +562,7 @@ export function generate({ platformDir, out = join(APP, 'docs'), ref = 'master',
   ctx.refOf = numbered.refOf;
   const areas = writeErrors(errors, out, ctx);
   if (existsSync(contentDir)) cpSync(contentDir, out, { recursive: true });
+  writeMovedPages(out);
   // the categories after the hand-written pages (content/portals/...), so their links can point at them
   const categories = writeCategories(out, categoriesFile, guides.headings, ctx);
   writeFileSync(join(metaDir, 'categories.generated.json'), `${JSON.stringify(categories, null, 1)}\n`);
