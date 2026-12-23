@@ -2248,7 +2248,8 @@
         "STUDIO.METHOD": 34,
         "STUDIO.NOT_ALONE": 35,
         "STUDIO.CR_NEWER_VERSION": 36,
-        "STUDIO.DRAFTS_OFF": 37
+        "STUDIO.DRAFTS_OFF": 37,
+        "STUDIO.CHANGED_ELSEWHERE": 38
       }
     },
     "SUBFLOW": {
