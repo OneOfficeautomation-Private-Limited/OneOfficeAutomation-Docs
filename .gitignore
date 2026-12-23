@@ -14,3 +14,7 @@ apps/docs/.docusaurus/
 apps/docs/static/brand/
 apps/docs/src/brand-tokens.css
 apps/docs/src/frame-docs.css
+
+# Private text never belongs in this public repository, not even as a local copy.
+apps/docs/internal/
+apps/docs/internal-tree.json
