@@ -99,7 +99,8 @@
         "AGENT.TOO_DEEP": 30,
         "AGENT.UNREACHABLE": 31,
         "AGENT.UPDATE": 32,
-        "AGENT.WORKSPACE_NOT_FOUND": 33
+        "AGENT.WORKSPACE_NOT_FOUND": 33,
+        "AGENT.NOTHING_TO_DO": 34
       }
     },
     "AI": {
@@ -157,20 +158,40 @@
         "AI.TOO_MANY_VIDEOS": 50,
         "AI.VIDEO_NOT_FOUND": 51,
         "AI.VIDEO_TOO_LARGE": 52,
-        "AI.WORKDIR": 53
+        "AI.WORKDIR": 53,
+        "AI.BAD_ANSWER": 54,
+        "AI.BLOCKED": 55,
+        "AI.NO_CITATION": 56,
+        "AI.NO_GUARDRAILS": 57,
+        "AI.NO_MODEL_TASK": 58,
+        "AI.OUTPUT_SHAPE": 59,
+        "AI.SKILL_COST_CAP": 60,
+        "AI.TRY_FAILED": 61,
+        "AI.TRY_UNAVAILABLE": 62,
+        "AI.UNAVAILABLE": 63
       }
     },
     "ALERT": {
       "number": 6,
       "codes": {
         "ALERT.NO_MESSAGE": 1,
-        "ALERT.TOO_MANY": 2
+        "ALERT.TOO_MANY": 2,
+        "ALERT.NO_WEBHOOK": 3,
+        "ALERT.OUTSIDE_NEEDS_ALL_FOLDERS": 4,
+        "ALERT.RULE_CHANGED": 5,
+        "ALERT.TEAMS_ADDRESS": 6,
+        "ALERT.WEBHOOK_REF": 7
       }
     },
     "APP": {
       "number": 7,
       "codes": {
-        "APP.PUBLISHER_GONE": 1
+        "APP.PUBLISHER_GONE": 1,
+        "APP.BAD_LINK": 2,
+        "APP.FIELD": 3,
+        "APP.NO_RECORD": 4,
+        "APP.REPEATED": 5,
+        "APP.UNAVAILABLE": 6
       }
     },
     "APPLICATION": {
@@ -377,7 +398,10 @@
         "CLI.BAD_RESPONSE": 2,
         "CLI.NO_KEY": 3,
         "CLI.UNREACHABLE": 4,
-        "CLI.USAGE": 5
+        "CLI.USAGE": 5,
+        "CLI.BAD_PATH": 6,
+        "CLI.FILE_NOT_FOUND": 7,
+        "CLI.NO_FILE": 8
       }
     },
     "CLIPBOARD": {
@@ -562,7 +586,12 @@
         "CR.VAULT_ERROR": 85,
         "CR.VAULT_KEY": 86,
         "CR.VAULT_TAMPERED": 87,
-        "CR.WEAK_PASSWORD": 88
+        "CR.WEAK_PASSWORD": 88,
+        "CR.CONFIRM": 89,
+        "CR.REAUTH_FAILED": 90,
+        "CR.REAUTH_NEEDED": 91,
+        "CR.REAUTH_UNAVAILABLE": 92,
+        "CR.UNAVAILABLE": 93
       }
     },
     "CREDMAN": {
@@ -957,7 +986,8 @@
         "EXCEL.SHEET_EXISTS": 51,
         "EXCEL.WRONG_EDIT_PASSWORD": 52,
         "EXCEL.WRONG_PASSWORD": 53,
-        "EXCEL.XLSX_ONLY": 54
+        "EXCEL.XLSX_ONLY": 54,
+        "EXCEL.NOT_LINKED": 55
       }
     },
     "EXCEL_DESKTOP": {
@@ -1324,7 +1354,8 @@
         "KNOWLEDGE.NO_INDEX": 7,
         "KNOWLEDGE.TOO_LARGE": 8,
         "KNOWLEDGE.UNREADABLE": 9,
-        "KNOWLEDGE.UNSUPPORTED": 10
+        "KNOWLEDGE.UNSUPPORTED": 10,
+        "KNOWLEDGE.NO_SOURCES": 11
       }
     },
     "LDAP": {
@@ -1616,7 +1647,9 @@
         "OUTSIDE.NOT_HTTPS": 5,
         "OUTSIDE.NO_NAME": 6,
         "OUTSIDE.NO_VAULT": 7,
-        "OUTSIDE.SWITCHED_OFF": 8
+        "OUTSIDE.SWITCHED_OFF": 8,
+        "OUTSIDE.CONFIRM_ADDRESS": 9,
+        "OUTSIDE.NOT_TESTED": 10
       }
     },
     "PDF": {
@@ -1650,7 +1683,8 @@
         "PDF.RENDER_FAILED": 26,
         "PDF.SPLIT_FAILED": 27,
         "PDF.TEXT_FAILED": 28,
-        "PDF.XFA_DYNAMIC": 29
+        "PDF.XFA_DYNAMIC": 29,
+        "PDF.BAD_NAME": 30
       }
     },
     "PGP": {
@@ -1694,7 +1728,8 @@
         "PKG.TAMPERED": 8,
         "PKG.UNSIGNED": 9,
         "PKG.UNTRUSTED": 10,
-        "PKG.VERSION_MISMATCH": 11
+        "PKG.VERSION_MISMATCH": 11,
+        "PKG.OLD_SIGNATURE": 12
       }
     },
     "POWERPOINT_DESKTOP": {
@@ -1708,7 +1743,8 @@
         "POWERPOINT_DESKTOP.MACRO_ERROR": 6,
         "POWERPOINT_DESKTOP.NOT_INSTALLED": 7,
         "POWERPOINT_DESKTOP.NO_MACRO": 8,
-        "POWERPOINT_DESKTOP.TOO_MANY_ARGS": 9
+        "POWERPOINT_DESKTOP.TOO_MANY_ARGS": 9,
+        "POWERPOINT_DESKTOP.PASTE_UNAVAILABLE": 10
       }
     },
     "PPT": {
@@ -2210,7 +2246,9 @@
         "STUDIO.UNKNOWN": 32,
         "STUDIO.UNSUPPORTED": 33,
         "STUDIO.METHOD": 34,
-        "STUDIO.NOT_ALONE": 35
+        "STUDIO.NOT_ALONE": 35,
+        "STUDIO.CR_NEWER_VERSION": 36,
+        "STUDIO.DRAFTS_OFF": 37
       }
     },
     "SUBFLOW": {
@@ -2291,7 +2329,8 @@
         "TEMPLATES.SIGN_FAILED": 8,
         "TEMPLATES.UNAVAILABLE": 9,
         "TEMPLATES.NEEDS_NEWER": 10,
-        "TEMPLATES.NOT_INSTALLED": 11
+        "TEMPLATES.NOT_INSTALLED": 11,
+        "TEMPLATES.OLDER": 12
       }
     },
     "TERMINAL": {
@@ -2396,7 +2435,8 @@
         "TRIGGER.NO_SOURCE": 24,
         "TRIGGER.NO_WINDOW": 25,
         "TRIGGER.WEAK_SECRET": 26,
-        "TRIGGER.WINDOWS_ONLY": 27
+        "TRIGGER.WINDOWS_ONLY": 27,
+        "TRIGGER.EVENT_TOO_LARGE": 28
       }
     },
     "UI": {
@@ -2436,7 +2476,9 @@
         "VAULT.REFERENCE_NOT_ALLOWED": 12,
         "VAULT.TIMEOUT": 13,
         "VAULT.UNAVAILABLE": 14,
-        "VAULT.WRITE_OFF": 15
+        "VAULT.WRITE_OFF": 15,
+        "VAULT.DISABLED": 16,
+        "VAULT.EXPIRED": 17
       }
     },
     "VISION": {
@@ -2633,6 +2675,36 @@
       "codes": {
         "STORE.BAD_URL": 1,
         "STORE.UNAVAILABLE": 2
+      }
+    },
+    "CHAT": {
+      "number": 158,
+      "codes": {
+        "CHAT.APPROVAL_CHANGED": 1,
+        "CHAT.APPROVAL_EXPIRED": 2,
+        "CHAT.REQUESTER_DISABLED": 3
+      }
+    },
+    "COM": {
+      "number": 159,
+      "codes": {
+        "COM.BAD_PATH": 1,
+        "COM.ERROR": 2,
+        "COM.SESSION_IN_USE": 3
+      }
+    },
+    "DASHBOARD": {
+      "number": 160,
+      "codes": {
+        "DASHBOARD.CHANGED": 1,
+        "DASHBOARD.MAIL_DOMAIN": 2
+      }
+    },
+    "FEEDBACK": {
+      "number": 161,
+      "codes": {
+        "FEEDBACK.NOT_SET_UP": 1,
+        "FEEDBACK.UNREACHABLE": 2
       }
     }
   }
